@@ -1,0 +1,34 @@
+[
+  {
+    "id": "person",
+    "name": "People",
+    "hue": 300,
+    "also": ["people", "persons", "name", "names", "who"],
+    "asks": "who did, said or believed something",
+    "example": "Who tested the first vaccine on a boy? Edward Jenner."
+  },
+  {
+    "id": "number",
+    "name": "Dates and numbers",
+    "hue": 235,
+    "also": ["numbers", "date", "dates", "year", "amount", "when"],
+    "asks": "when something happened, how many or how much",
+    "example": "In which year was the first vaccine tested? 1796."
+  },
+  {
+    "id": "word",
+    "name": "Words",
+    "hue": 195,
+    "also": ["words", "term", "terms", "vocabulary", "meaning"],
+    "asks": "what something is called, what a term means or where a word comes from",
+    "example": "Which animal gave vaccines their name? The cow, vacca in Latin."
+  },
+  {
+    "id": "story",
+    "name": "Stories",
+    "hue": 338,
+    "also": ["stories", "event", "events", "anecdote", "why"],
+    "asks": "what happened to someone, or why they did something",
+    "example": "What had milkmaids noticed about smallpox? After cowpox, they never caught it."
+  }
+]

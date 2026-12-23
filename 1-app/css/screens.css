@@ -1,0 +1,57 @@
+/* What only one screen needs. Everything that is shared is in app.css. */
+
+/* ---------- home ---------- */
+#home .dots { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-right: 8px; }
+#home .dots .dot { width: 8px; height: 8px; }
+.empty { padding: 20vh 16px 0; text-align: center; font-size: 17px; line-height: 1.5; color: var(--ink-2); text-wrap: balance; }
+.empty .mark { height: 56px; font-family: var(--f-display); font-size: 88px; line-height: 1; letter-spacing: .02em; color: var(--ink-3); opacity: .5; }
+/* a big library: every book folds */
+.book { margin-top: 8px; border-radius: var(--r); background: var(--card); overflow: hidden; }
+.book > .list { border-top: 1px solid var(--hair); border-radius: 0; }
+.book > summary .lbl { font-weight: 600; }
+
+/* ---------- the form ---------- */
+#form #text { min-height: 192px; margin-top: 8px; }
+#reading .progress { margin: 8px 4px 16px; }
+
+/* ---------- getting the questions ---------- */
+.steps { margin: 20px 4px 0; padding: 0; list-style: none; counter-reset: step; font-size: 17px; line-height: 1.45; }
+.steps li { counter-increment: step; display: flex; align-items: baseline; gap: 14px; }
+.steps li + li { margin-top: 20px; }
+.steps li::before { content: counter(step); flex: none; width: 12px; font-family: var(--f-display); font-weight: 600; color: var(--ink-3); }
+.steps li > * { flex: 1; min-width: 0; }
+.steps .cta { padding-top: 14px; padding-bottom: 14px; font-size: 16px; }
+.steps .pair { margin-top: 12px; }
+#replyBox, #replyBox .cta { margin-top: 8px; }
+
+/* ---------- a chapter: how well it is known ---------- */
+.scores { display: flex; flex-wrap: wrap; gap: 8px 36px; margin: 8px 4px 8px; }
+.score b { display: block; font-family: var(--f-display); font-size: 32px; font-weight: 700; line-height: 1.15; letter-spacing: -.022em; }
+.score span { font-size: 15px; color: var(--ink-2); }
+/* the dot of an idea stands on the first line of its sentence */
+.row.idea { align-items: flex-start; }
+.row.idea .dot { margin-top: 9px; }
+.row.idea .lbl { font-size: 17px; line-height: 1.5; letter-spacing: 0; }
+.list.more { margin-top: 24px; }
+
+/* ---------- the test: the question stays in sight, and the answer takes the room that is left ---------- */
+#write .body > .col { display: flex; flex-direction: column; min-height: 100%; padding-bottom: 12px; }
+#write .body > .col > * { flex: none; }
+#write #askN[hidden] + .ask { margin-top: 8px; }
+#write #answer { flex: 1 0 96px; min-height: 96px; margin-top: 16px; font-size: 17px; }
+.kb #write .body { padding-top: 4px; }
+#write .dock .col, #choose .dock .col { display: flex; align-items: center; gap: 20px; }
+#write .dock .cta, #choose .dock .cta { flex: 1; }
+
+/* ---------- the quick round ---------- */
+.fact-card { min-height: 148px; margin: 0 0 8px; padding: 16px 16px 24px; border-radius: var(--r); background: oklch(var(--tint) var(--hue, 300)); transition: background-color .25s var(--ease); }
+.fact-card .eyebrow { margin: 0 0 12px; color: var(--ink-2); }
+.fact-card .ask { margin: 0; font-size: 22px; }
+#round .option { min-height: 60px; }
+/* the dock keeps its height, so nothing jumps from one question to the next */
+#round .dock .col { display: grid; align-items: center; min-height: 58px; }
+
+/* ---------- the facts of a chapter ---------- */
+.fact + .fact > summary::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: 1px solid var(--hair); }
+.fact .item { padding-top: 0; }
+.fact .link-btn { margin-top: 4px; font-size: 15px; }

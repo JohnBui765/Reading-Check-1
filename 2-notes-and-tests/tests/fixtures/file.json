@@ -1,0 +1,27 @@
+{
+  "app": "recall",
+  "id": "ID",
+  "questions": [
+    { "n": 1, "ask": ["Why did river towns grow so much larger than towns far from water?", "How did boats change the size a town could reach?", "What did cheap transport make possible for a town?"] },
+    { "n": 2, "ask": ["Why could a growing town make more without more workers?", "What happens to the work of a baker who only bakes?", "How did people in towns change the way they worked, and what did it bring?"] },
+    { "n": 3, "ask": ["Why did some successful river towns shrink quickly?", "What was the hidden danger for a town that lived by its river?", "What can a silted harbour teach us about success?"] }
+  ],
+  "answers": [
+    { "n": 1, "idea": "Cheap transport lets a town grow beyond what its own land can feed.", "points": ["moving goods by water costs far less than by road", "farmers from further away can sell food in the town"], "quote": "Cheap transport meant that farmers further away could sell their grain in the town", "note": "" },
+    { "n": 2, "idea": "When each person does one job, the same number of people can make more.", "points": ["each worker does one job instead of many", "practice makes them faster and better"], "quote": "A baker who bakes all day becomes faster and better than a farmer who bakes once a week.", "note": "" },
+    { "n": 3, "idea": "Relying on a single advantage is risky, because it can disappear.", "points": ["the town depended on one route", "when the route changed, the traders left"], "quote": "A town that lived by one route could be ruined when the route changed.", "note": "" }
+  ],
+  "choices": [
+    { "n": 1, "q": "A small town has poor soil. A new railway makes it very cheap to bring goods in. What will probably happen to the town?", "right": "It can grow, because food can now come from farms far away.", "wrong": ["It can't grow, because its own soil is still poor.", "It will shrink, because cheap goods make its people leave."], "why": "Cheap transport brings a town the food that its own land can't give." },
+    { "n": 2, "q": "Four friends each make whole sandwiches. Then each friend takes only one step of the work, all day. What will probably happen?", "right": "They will make more sandwiches in the same time.", "wrong": ["They will make the same number, because they are still four.", "They will make fewer, because each friend now does less."], "why": "Doing one step all day makes each person faster at it." },
+    { "n": 3, "q": "A café earns all its money from the workers of one factory next door. What is its biggest risk?", "right": "The factory may close or move away.", "wrong": ["The café may become too popular with the workers.", "The workers may bring their friends to the café."], "why": "The café lives by one advantage, and losing it can ruin the café." }
+  ],
+  "facts": [
+    { "type": "person", "q": "Who counted the boats in Saltmere's harbour?", "right": "Ada Quill", "wrong": ["Tom Hale", "Mary Finch", "John Barrow"], "quote": "In 1842 its harbour master, Ada Quill, counted 312 boats in a single morning.", "note": "" },
+    { "type": "number", "q": "How many boats came to Saltmere in one morning?", "right": "312", "wrong": ["213", "321", "132"], "quote": "In 1842 its harbour master, Ada Quill, counted 312 boats in a single morning.", "note": "" },
+    { "type": "word", "q": "What did sailors call the narrow way into Saltmere's harbour?", "right": "The needle", "wrong": ["The thread", "The gate", "The river mouth"], "quote": "Sailors called the narrow way into the harbour \"the needle\", because every ship had to be threaded through it.", "note": "Other harbours use this name too." },
+    { "type": "story", "q": "What did Ada Quill do with her number?", "right": "She painted it on the harbour wall", "wrong": ["She sent it to the king in a letter", "She carved it into a boat", "She told nobody about it"], "quote": "She painted the number on the harbour wall, where it can still be read.", "note": "" },
+    { "type": "number", "q": "In which year did Saltmere's harbour close?", "right": "1871", "wrong": ["1869", "1878", "1881"], "quote": "The harbour closed for ever in the cold winter of 1871.", "note": "" }
+  ],
+  "warning": ""
+}
