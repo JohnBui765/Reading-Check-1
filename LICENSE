@@ -1,0 +1,26 @@
+Recall
+Copyright (c) 2026 JohnBui765. All rights reserved.
+
+This is not open-source software. "The Work" below means the code, texts, pictures, sounds and data in
+this repository and in the app made from it, except the parts made by others.
+
+What you may do
+  Open and use the app, free of charge, at its own address:
+  https://johnbui765.github.io/Reading-Check-1/
+
+What needs written permission from the owner first
+  - copying, changing, publishing, selling or lending the Work, or putting it on another website;
+  - using the Work to train, fine-tune, test or evaluate an AI model, or adding it to a dataset.
+    All rights in text and data mining are reserved, including the reservation described in
+    Article 4(3) of Directive (EU) 2019/790.
+
+  Ask through the GitHub account JohnBui765. Being able to see this repository is not permission.
+  (GitHub's own terms let its users view and fork a public repository on GitHub. Nothing more is granted.)
+
+Parts made by others
+  lib/tesseract/ holds Tesseract.js and its English language data, which read text in screenshots. They
+  are used under the Apache License 2.0. See LICENSE.txt and SOURCE.txt in that folder.
+
+No warranty
+  The Work is provided as it is, without any warranty. The owner is not liable for any damage that comes
+  from using it.

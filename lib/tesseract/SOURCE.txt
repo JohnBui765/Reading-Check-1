@@ -1,0 +1,63 @@
+Text recognition for Recall, copied unchanged from these npm packages.
+
+tesseract.esm.min.js, worker.min.js   tesseract.js 7.0.0               Apache-2.0 (LICENSE.txt)
+tesseract-core-simd-lstm.wasm.js      tesseract.js-core 7.0.0          Apache-2.0 (LICENSE.txt)
+eng.traineddata.gz                    @tesseract.js-data/eng 1.0.0     MIT; the model is Tesseract's own, Apache-2.0
+                                      (its folder 4.0.0_best_int)
+
+Homes: github.com/naptha/tesseract.js, github.com/naptha/tesseract.js-core, github.com/naptha/tessdata
+and github.com/tesseract-ocr/tesseract
+
+worker.min.js also contains:
+buffer (MIT, Feross Aboukhadijeh and contributors), ieee754 (BSD-3-Clause, Feross Aboukhadijeh),
+regenerator-runtime (MIT, Copyright (c) 2014-present, Facebook, Inc.), zlib.js (MIT, 2012 imaya), bmp-js (MIT),
+is-url (MIT), idb-keyval (Apache-2.0), wasm-feature-detect (Apache-2.0)
+
+
+The MIT License, for the parts marked MIT above:
+Copyright (c) Feross Aboukhadijeh, and other contributors (buffer)
+Copyright (c) 2014-present, Facebook, Inc. (regenerator-runtime)
+Copyright (c) 2012 imaya (zlib.js)
+Copyright (c) 2014 @丝刀口 (bmp-js)
+The authors of is-url and of @tesseract.js-data/eng
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+The BSD 3-Clause License, for ieee754:
+Copyright 2008 Fair Oaks Labs, Inc.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following
+conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following
+disclaimer in the documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products
+derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING,
+BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT
+SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR
+TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.
