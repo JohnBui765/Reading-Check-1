@@ -11,5 +11,10 @@
     { "n": 2, "idea": "When each person does one job, the same number of people can make more.", "points": ["each worker does one job instead of many", "practice makes them faster and better"], "quote": "A baker who bakes all day becomes faster and better than a farmer who bakes once a week.", "note": "" },
     { "n": 3, "idea": "Relying on a single advantage is risky, because it can disappear.", "points": ["the town depended on one route", "when the route changed, the traders left"], "quote": "A town that lived by one route could be ruined when the route changed.", "note": "" }
   ],
+  "choices": [
+    { "n": 1, "q": "A small town has poor soil. A new railway makes it very cheap to bring goods in. What will probably happen to the town?", "right": "It can grow, because food can now come from farms far away.", "wrong": ["It can't grow, because its own soil is still poor.", "It will shrink, because cheap goods make its people leave."], "why": "Cheap transport brings a town the food that its own land can't give." },
+    { "n": 2, "q": "Four friends each make whole sandwiches. Then each friend takes only one step of the work, all day. What will probably happen?", "right": "They will make more sandwiches in the same time.", "wrong": ["They will make the same number, because they are still four.", "They will make fewer, because each friend now does less."], "why": "Doing one step all day makes each person faster at it." },
+    { "n": 3, "q": "A café earns all its money from the workers of one factory next door. What is its biggest risk?", "right": "The factory may close or move away.", "wrong": ["The café may become too popular with the workers.", "The workers may bring their friends to the café."], "why": "The café lives by one advantage, and losing it can ruin the café." }
+  ],
   "warning": ""
 }

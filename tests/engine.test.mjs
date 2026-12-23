@@ -6,7 +6,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { PROMPT_MARK, buildPrompt, fileName } from '../js/engine/prompt.js';
 import { quoteFound, readReply } from '../js/engine/reply.js';
 import { INTERVALS, addDays, after, isDue, today, whenText } from '../js/engine/schedule.js';
-import { dropIdea, dueCount, finish, levelOf, newReview, newTest, standing } from '../js/engine/session.js';
+import { dropIdea, dueCount, finish, levelOf, newReview, newTest, place, standing } from '../js/engine/session.js';
 import { joinPages, pageOrder, pageText, stopsEarly, wordCount } from '../js/engine/pages.js';
 import * as core from '../js/engine/core.js';
 
@@ -25,6 +25,7 @@ const makeFile = (n = 3, id = 'bread2') => {
     app: 'recall', id,
     questions: each(k => ({ n: k, ask: [1, 2, 3].map(w => `Question ${k}, wording ${w}?`) })),
     answers: each(k => ({ n: k, idea: `SECRET idea ${k}`, points: [`SECRET point ${k}a`, `SECRET point ${k}b`], quote: QUOTES[(k - 1) % 3], note: '' })),
+    choices: each(k => ({ n: k, q: `SECRET situation ${k}?`, right: `SECRET right ${k}`, wrong: [`SECRET wrong ${k}a`, `SECRET wrong ${k}b`], why: `SECRET why ${k}` })),
     warning: ''
   };
 };
@@ -38,6 +39,13 @@ test('prompt: carries the pages and the file name, or asks for the attached scre
   assert.ok(bare.includes('attached as screenshots') && !bare.includes('MY PAGES START'));
 });
 
+test('prompt: the sample in it is a file the app can read', () => {
+  const text = buildPrompt(chapter()), sample = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
+  assert.deepEqual(Object.keys(sample), ['app', 'id', 'questions', 'answers', 'choices', 'warning']);
+  const { ideas, problems } = reading(sample)();
+  assert.deepEqual([ideas.length, ideas[0].ask.length, ideas[0].points.length, ideas[0].choice.wrong.length, problems], [1, 3, 2, 2, []]);
+});
+
 /* ---------- reply.js ---------- */
 test('reply: a clean file becomes ideas that are ready to test', () => {
   const { ideas, warning, problems } = reading({ ...makeFile(), warning: ' The pages  stop early. ' })();
@@ -46,7 +54,9 @@ test('reply: a clean file becomes ideas that are ready to test', () => {
   assert.match(id, /^bread2-\w{6}$/);
   assert.deepEqual(first, {
     idea: 'SECRET idea 1', points: ['SECRET point 1a', 'SECRET point 1b'], quote: QUOTES[0], quoteOk: true,
-    ask: ['Question 1, wording 1?', 'Question 1, wording 2?', 'Question 1, wording 3?'], note: '', seen: 0, box: 0, due: null
+    ask: ['Question 1, wording 1?', 'Question 1, wording 2?', 'Question 1, wording 3?'],
+    choice: { q: 'SECRET situation 1?', right: 'SECRET right 1', wrong: ['SECRET wrong 1a', 'SECRET wrong 1b'], why: 'SECRET why 1' },
+    note: '', seen: 0, box: 0, due: null
   });
 });
 
@@ -89,6 +99,23 @@ test('reply: answers are matched by number, else by order', () => {
   plain.questions.forEach(q => { delete q.n; });
   plain.answers.forEach(a => { a.n = 1; });
   for (const file of [shuffled, plain]) assert.deepEqual(reading(file)().ideas.map(x => x.idea.slice(-1) + x.ask[0][9]), ['11', '22', '33']);
+});
+
+test('reply: multiple choice goes to its idea; a missing or broken one is only counted', () => {
+  const rights = file => { const { ideas, problems } = reading(file)(); return [ideas.map(x => x.choice && x.choice.right.slice(-1)), problems]; };
+  const file = makeFile(), plain = makeFile(), none = makeFile();
+  file.choices.reverse();
+  assert.deepEqual(rights(file), [['1', '2', '3'], []]);
+  plain.choices.forEach(c => { delete c.n; });
+  assert.deepEqual(rights(plain), [['1', '2', '3'], []]);
+  file.choices = file.choices.filter(c => c.n !== 3);
+  assert.deepEqual(rights(file), [['1', '2', null], ['1 of the multiple-choice questions was missing or incomplete.']]);
+  file.choices.find(c => c.n === 1).wrong = ['secret RIGHT 1', ' '];   /* no wrong option left */
+  assert.deepEqual(rights(file), [[null, '2', null], ['2 of the multiple-choice questions were missing or incomplete.']]);
+  delete none.choices;
+  assert.deepEqual(rights(none), [[null, null, null], []]);
+  const json = JSON.stringify(makeFile());
+  assert.deepEqual(rights(json.slice(0, json.indexOf('SECRET wrong 2b'))), [['1', null, null], ['2 of the multiple-choice questions were missing or incomplete.']]);
 });
 
 test('reply: broken questions are left out and named only by number, and 7 is the most', () => {
@@ -165,6 +192,39 @@ test('session: a test asks every idea, each in its next wording', () => {
   assert.deepEqual([run.answers, run.got, run.wrong], [['', '', ''], Array(3).fill([false, false]), [false, false, false]]);
 });
 
+test('session: multiple choice comes in a new order, only in a chapter\'s own test', () => {
+  const c = withIdeas('bread2'), seen = new Set();
+  c.ideas[1].choice = null;
+  for (let i = 0; i < 60; i++) seen.add(newTest(c).choices[0].options.join());
+  assert.equal(seen.size, 6);   /* every order of three */
+  const run = newTest(c, () => 0), [first, second] = run.choices;
+  assert.equal(second, null);
+  assert.deepEqual({ ...first, options: [...first.options].sort() }, { q: 'SECRET situation 1?', options: ['SECRET right 1', 'SECRET wrong 1a', 'SECRET wrong 1b'], right: 'SECRET right 1', why: 'SECRET why 1', picked: null });
+  assert.deepEqual([place(run), place({ ...run, stage: 'choose' }), place({ ...run, stage: 'choose', i: 2 })], [[1, 3], [1, 2], [2, 2]]);
+  c.ideas.forEach(x => { x.due = '2026-03-01'; });
+  assert.deepEqual(newReview([c], '2026-03-02').choices, [null, null, null]);
+});
+
+test('session: a wrong choice lowers "learnt", a right one raises nothing', () => {
+  assert.deepEqual([levelOf([true, true], false, true), levelOf([true, false], false, true), levelOf([false, false], false, true), levelOf([true], true, true)], ['partly', 'partly', 'notyet', 'wrong']);
+  const c = withIdeas('bread2', 5), run = newTest(c), all = [true, true], no = [false, false];
+  run.got = [all, all, all, all, no];
+  [0, 1, 2, 4].forEach((n, k) => { run.choices[n].picked = ['SECRET right 1', 'SECRET wrong 2a', '', 'SECRET right 5'][k]; });   /* number 4 was never asked */
+  const { results } = finish(run, [c], '2026-03-10', '2026-03-10T09:00:00.000Z');
+  assert.deepEqual(results.map(r => r.level), ['learnt', 'partly', 'partly', 'learnt', 'notyet']);
+  assert.deepEqual([results[1].choice, results[3].choice], [{ q: 'SECRET situation 2?', right: 'SECRET right 2', why: 'SECRET why 2', picked: 'SECRET wrong 2a' }, null]);
+});
+
+test('session: a test begun in version 1 can be finished', () => {
+  const c = withIdeas('bread2'), run = newTest(c);
+  c.ideas.forEach(x => { delete x.choice; });
+  delete run.choices;
+  assert.deepEqual(place({ ...run, stage: 'choose' }), [0, 0]);
+  dropIdea(run, [c], 0);
+  assert.deepEqual(finish(run, [c], '2026-03-10', '2026-03-10T09:00:00.000Z').results.map(r => [r.level, r.choice]), [['notyet', null], ['notyet', null]]);
+  assert.deepEqual(newTest(c).choices, [null, null]);
+});
+
 test('session: a review takes the due ideas of all chapters, the oldest first', () => {
   const a = withIdeas('aaa'), b = withIdeas('bbb'), day = '2026-03-10';
   assert.equal(newReview([a, b], day), null);
@@ -187,7 +247,7 @@ test('session: finishing a test keeps the words, the levels and the next days', 
   assert.deepEqual([all.at, all.kind, all.free, all.results.map(r => r.level)], [at, 'test', 'Dough is alive', ['learnt', 'partly', 'notyet']]);
   assert.deepEqual(all.results[1], {
     ch: 'bread2', idea: c.ideas[1].id, text: 'SECRET idea 2', points: ['SECRET point 2a', 'SECRET point 2b'], quote: QUOTES[1], note: '',
-    q: 'Question 2, wording 1?', answer: 'time', got: [true, false], wrong: false, level: 'partly'
+    q: 'Question 2, wording 1?', answer: 'time', choice: null, got: [true, false], wrong: false, level: 'partly'
   });
   assert.deepEqual(c.ideas.map(x => [x.seen, x.box, x.due]), [[1, 1, '2026-03-11'], [1, 1, '2026-03-11'], [1, 0, '2026-03-11']]);
 });
@@ -259,6 +319,18 @@ test('backup: restoring adds, never deletes, and refuses other files in plain wo
   const { title, ideas, tests, added } = core.S.chapters.find(c => c.id === 'ddd');
   assert.deepEqual([title, ideas, tests.length, tests[0].results[0].level, added], ['', [], 1, 'notyet', today()]);
   for (const bad of ['', 'hello', 'null', '[]', '{"app":"recall"}', JSON.stringify(makeFile())]) assert.throws(() => core.restore(bad), /not a Recall backup/);
+});
+
+test('backup: a damaged multiple-choice question is left out, a whole one stays', () => {
+  const c = withIdeas('fff');
+  Object.assign(c.ideas[0].choice, { wrong: [], why: 7 });
+  c.ideas[1].choice = 'x';
+  c.tests = [{ at: '2026-03-10', results: [{ choice: { q: 'Q', right: 'R', picked: null } }, { choice: [] }] }];
+  const whole = structuredClone(c.ideas[2].choice);
+  core.S.chapters = [];
+  core.restore(JSON.stringify({ app: 'recall', v: 1, chapters: [c] }));
+  assert.deepEqual(core.S.chapters[0].ideas.map(x => x.choice), [null, null, whole]);
+  assert.deepEqual(core.S.chapters[0].tests[0].results.map(r => r.choice), [{ q: 'Q', right: 'R', why: '', picked: '' }, null]);
 });
 
 test('backup: an old copy never replaces newer results', () => {

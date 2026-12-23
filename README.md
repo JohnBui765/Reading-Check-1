@@ -7,13 +7,13 @@ Finds out what you have really learnt from a book chapter, and brings it back be
 ## How it works
 
 1. **Add a chapter.** Choose the screenshots of its pages and the app reads them on the phone, or paste the text.
-2. **Get the questions.** Copy the app's prompt into Claude or ChatGPT. It makes one file with 3 to 5 key ideas and three questions for each. Bring the file back.
-3. **Take the test.** First write everything you remember, with no hints. Then answer one question for each idea.
+2. **Get the questions.** Copy the app's prompt into Claude or ChatGPT. It makes one file with 3 to 5 key ideas and the questions for each. Bring the file back.
+3. **Take the test.** First write everything you remember, with no hints. Then answer one question for each idea in your own words. Last comes the multiple choice: one new situation for each idea.
 4. **Check yourself.** Tick the points you wrote.
 5. **See what you've learnt.** Every idea ends up as learnt, partly learnt, not learnt yet or misunderstood, beside your own words.
 6. **Come back.** Each idea returns after 1, 3, 7, 14 and 30 days with a different question, or sooner if you forget it.
 
-The app shows only that you remember the ideas, not that you can use them.
+The writing shows what you remember. The multiple choice shows whether you can use an idea in a simple new situation. A right choice can be a guess, so it never makes an idea "learnt", but a wrong one keeps it at "partly learnt".
 
 ## Put it on your iPhone
 

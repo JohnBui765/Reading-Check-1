@@ -1,13 +1,14 @@
 /* Home: the unfinished test, the chapters by book, and what is ready to check again */
 import { S } from '../engine/core.js';
 import { today, whenText } from '../engine/schedule.js';
-import { dueCount, standing } from '../engine/session.js';
+import { dueCount, place, standing } from '../engine/session.js';
 import { $, esc, many, dot, learntOf, nextDue, chapterOf, show } from './ui.js';
 import { openAdd, openAi, openChapter } from './chapter.js';
 import { openRun, startReview } from './test.js';
 import { openSettings } from './settings.js';
 
 const MAX = 10;   /* the most ideas in one review */
+const STAGE = { ask: 'Question', choose: 'Multiple choice', check: 'Checking' };
 const isTested = c => standing(c).some(x => x.level);   /* new questions make a chapter untested again */
 
 function row(attr, title, sub) {
@@ -25,9 +26,8 @@ export function paintHome() {
   const r = S.run, due = Math.min(dueCount(S.chapters, today()), MAX), books = new Map();
   let h = '';
   if (r) {
-    const n = ' ' + (r.i + 1) + ' of ' + r.items.length;
     h += '<div class="eyebrow">Unfinished</div><div class="list">'
-      + row('id="resumeRun"', r.title, r.stage === 'free' ? 'Just started' : (r.stage === 'ask' ? 'Question' : 'Checking') + n) + '</div>';
+      + row('id="resumeRun"', r.title, r.stage === 'free' ? 'Just started' : STAGE[r.stage] + ' ' + place(r).join(' of ')) + '</div>';
   }
   /* the book added to last comes first; its chapters stay in the order they were read */
   [...S.chapters].reverse().forEach(c => {

@@ -51,7 +51,7 @@ function findFile(text) {
   }
   const found = records([...text.matchAll(/\{[^{}]*\}/g)].map(m => parse(m[0])));
   const field = name => (text.match(new RegExp('["“”]' + name + '["“”]\\s*:\\s*["“”]([^"“”]*)')) || [])[1];
-  return { id: field('id'), questions: found.filter(r => r.ask), answers: found.filter(r => r.idea || r.points), warning: field('warning') };
+  return { id: field('id'), questions: found.filter(r => r.ask), answers: found.filter(r => r.idea || r.points), choices: found.filter(r => r.right), warning: field('warning') };
 }
 
 const tidy = v => (typeof v === 'string' || typeof v === 'number' ? String(v) : '').replace(/\s+/g, ' ').trim();
@@ -59,11 +59,18 @@ const texts = v => [].concat(v).map(tidy).filter(Boolean);
 const num = r => Number(r.n) || 0;
 const numbered = list => list.every(num) && new Set(list.map(num)).size === list.length;
 
+/* A multiple-choice question needs its text, the right option and a wrong one that differs from it */
+function choiceOf(r) {
+  const q = tidy(r.q), right = tidy(r.right), same = w => w.toLowerCase() === right.toLowerCase();
+  const wrong = [...new Set(texts(r.wrong))].filter(w => !same(w)).slice(0, 3);
+  return q && right && wrong.length ? { q, right, wrong, why: tidy(r.why) } : null;
+}
+
 /* Problems name an idea only by its number: they are shown before the test, and must not give an answer away. */
 export function readReply(text, chapter) {
   const raw = String(text);
   if (tidy(raw).includes(PROMPT_MARK)) throw new Error('That is the prompt itself. Send it to Claude or ChatGPT, then bring back only the file or the reply it gives you.');
-  const file = findFile(raw), questions = records(file.questions), answers = records(file.answers);
+  const file = findFile(raw), questions = records(file.questions), answers = records(file.answers), choices = records(file.choices);
   const id = tidy(file.id);
   if (id && id.toLowerCase() !== chapter.id.toLowerCase()) throw new Error('This file was made for another chapter. The one for this chapter is called ' + fileName(chapter) + '.');
   if (!answers.length && (questions.length || /["“”]questions["“”]/.test(raw))) throw new Error('The answers are missing, so the reply was probably cut off. Ask the AI to make the file again.');
@@ -71,6 +78,7 @@ export function readReply(text, chapter) {
 
   /* an answer belongs to the question with its number, or with its place when numbers are missing or repeated */
   const byNumber = numbered(questions) && numbered(answers), nameOf = (r, i) => (byNumber ? num(r) : i + 1);
+  const choiceFor = name => choices.find((r, i) => (numbered(choices) ? num(r) : i + 1) === name);
   const ideas = [], problems = [];
   questions.forEach((q, i) => {
     const a = byNumber ? answers.find(r => num(r) === num(q)) : answers[i];
@@ -79,7 +87,7 @@ export function readReply(text, chapter) {
     if (fault) problems.push('Question ' + nameOf(q, i) + ' ' + fault + ', so it was left out.');
     else ideas.push({
       id: chapter.id + '-' + uid(), idea, points, quote, quoteOk: tidy(chapter.text) ? quoteFound(quote, chapter.text) : null,
-      ask, note: tidy(a.note), seen: 0, box: 0, due: null
+      ask, choice: choiceOf(choiceFor(nameOf(q, i)) || {}), note: tidy(a.note), seen: 0, box: 0, due: null
     });
   });
   answers.forEach((a, i) => {
@@ -87,6 +95,9 @@ export function readReply(text, chapter) {
   });
   if (!ideas.length) throw new Error('None of the questions in that can be used. Ask the AI to make the file again.');
   if (ideas.length > MAX_IDEAS) problems.push('Only the first ' + MAX_IDEAS + ' questions were kept.');
+  /* none at all: an older prompt, or the reply was cut off. The screen says so for as long as it is true. */
+  const lost = ideas.filter(x => !x.choice).length;
+  if (lost && lost < ideas.length) problems.push(lost + ' of the multiple-choice questions ' + (lost === 1 ? 'was' : 'were') + ' missing or incomplete.');
   return { ideas: ideas.slice(0, MAX_IDEAS), warning: tidy(file.warning), problems };
 }
 

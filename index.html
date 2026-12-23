@@ -87,6 +87,19 @@
   <div class="dock"><button class="link-btn" id="skip">I don't remember</button><button class="cta" id="testNext">Next</button></div>
 </section>
 
+<!-- ================= PART 2: multiple choice, after all the writing ================= -->
+<section class="screen" id="choose">
+  <div class="bar"><button class="icon-btn" id="quitChoose" aria-label="Leave the test"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="mid"><b></b><span></span></div><span class="count"></span></div>
+  <div class="progress"><i></i></div>
+  <div class="body">
+    <div class="eyebrow" id="chooseN"></div>
+    <h2 class="ask long" id="chooseAsk"></h2>
+    <div class="list" id="options" role="radiogroup" aria-labelledby="chooseAsk"></div>
+    <div id="verdict" role="status"><div class="eyebrow"></div><p class="text"></p></div>
+  </div>
+  <div class="dock"><button class="link-btn" id="dontKnow">I don't know</button><button class="cta" id="chooseNext">Check</button></div>
+</section>
+
 <!-- ================= THE CHECK: my words beside the book's ================= -->
 <section class="screen" id="check">
   <div class="bar"><button class="icon-btn" id="quitCheck" aria-label="Leave the check"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="mid"><b></b><span></span></div><span class="count"></span></div>
@@ -115,6 +128,7 @@
   <div class="body">
     <div class="big-title" id="reportTitle"></div>
     <p class="sub" id="reportSub"></p>
+    <p class="sub" id="reportPicks" hidden></p>
     <div id="reportList"></div>
     <p class="hint" id="reportNext"></p>
   </div>

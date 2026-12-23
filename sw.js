@@ -5,7 +5,7 @@
    A new version installs quietly, then waits: the page says so, and it takes over when the owner taps Update
    (the page sends 'skipWaiting'). */
 const PREFIX = 'reading-check-1-';
-const VERSION = 'recall-v1';   /* keep in step with VERSION in js/engine/core.js */
+const VERSION = 'recall-v2';   /* keep in step with VERSION in js/engine/core.js */
 const CACHE = PREFIX + VERSION;
 /* The text recognition is 7 MB and rarely changes: it is saved on first use, in a cache of its own that new releases keep.
    Change this name only when the files in lib/tesseract/ change. */

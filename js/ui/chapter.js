@@ -106,7 +106,7 @@ export function openAi(id) {
 
 function paintAi(error = '') {
   const c = chapterOf(at), n = c.ideas.length, lost = c.ideas.filter(x => x.quote && x.quoteOk === false).length;
-  const notes = [c.warning, ...problems, lost && many(lost, 'quote') + (lost === 1 ? ' was' : ' were') + ' not found in your pages. You will see which when you check your answers.'];
+  const notes = [c.warning, ...problems, n && !c.ideas.some(x => x.choice) && 'These questions have no multiple-choice part. To get one, copy the prompt again.', lost && many(lost, 'quote') + (lost === 1 ? ' was' : ' were') + ' not found in your pages. You will see which when you check your answers.'];
   $('#aiName').textContent = c.title;
   $('#aiMsg').innerHTML = (error ? '<p class="note">' + esc(error) + '</p>' : '')
     + (n ? '<div class="big-title">' + many(n, 'idea') + (n === 1 ? ' is' : ' are') + ' ready</div>' + notes.filter(Boolean).map(t => '<p class="hint">' + esc(t) + '</p>').join('') : '');

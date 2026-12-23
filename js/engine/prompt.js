@@ -11,6 +11,7 @@ export function buildPrompt(chapter) {
     app: 'recall', id: chapter.id,
     questions: [{ n: 1, ask: ['first wording', 'second wording', 'third wording'] }],
     answers: [{ n: 1, idea: 'the idea in one sentence', points: ['first point', 'second point'], quote: 'exact words from my pages', note: '' }],
+    choices: [{ n: 1, q: 'the situation and the question', right: 'the right option', wrong: ['a wrong option', 'another wrong option'], why: 'why it is right, in one sentence' }],
     warning: ''
   };
   return `I've read the book chapter ${text ? 'at the end of this message' : 'in the screenshots I have attached'}. ${PROMPT_MARK}
@@ -33,15 +34,26 @@ Example for the vaccine idea:
 - Gives the answer away: How does training the immune system protect people?
 - Too vague: What should we know about vaccines?
 
-3. CHECK YOUR WORK
-Rewrite any question that breaks a rule or asks only for a detail. Make sure no two ideas have the same answer, and that every quote is in my pages word for word.
+3. WRITE 1 MULTIPLE-CHOICE QUESTION FOR EACH IDEA
+It checks that I can use the idea, not only repeat it. For each one:
+- Describe a new everyday situation that is not in my pages, in 1 or 2 short sentences. Then ask what will probably happen, what explains it, or what someone should do. The idea alone must be enough to answer.
+- Write 1 right option and 2 wrong ones. Each wrong option must be a mistake that a person who misunderstood the idea would really make, and it must be clearly wrong according to my pages.
+- Make all 3 options about equally long and detailed, so the right one doesn't stand out. Never use "all of these" or "none of these".
 
-4. REPLY WITH ONE FILE
+Example for the vaccine idea: A girl is vaccinated against a disease that nobody near her has. A year later, a visitor brings it to her town. What will probably happen to her?
+- Right: She will stay well, because her body already knows how to fight it.
+- Wrong: She will stay well only if the medicine is still in her blood.
+- Wrong: She will fall ill, because a vaccine helps only people who are already ill.
+
+4. CHECK YOUR WORK
+Rewrite any question that breaks a rule or asks only for a detail. Make sure no two ideas have the same answer, only one option of each multiple-choice question can be right, and every quote is in my pages word for word.
+
+5. REPLY WITH ONE FILE
 Make a file I can download, named ${fileName(chapter)}, that contains only JSON in exactly this shape. Don't show me what is in it, because I haven't taken the test yet. If you can't make files, reply with the JSON in one code block and nothing else.
 
 ${JSON.stringify(example, null, 2)}
 
-- Put the most important idea first, and keep "questions" before "answers".
+- Put the most important idea first, and keep the lists in this order. The same "n" means the same idea in all three lists.
 - "note": only if the book is wrong or disputed about this idea. Say so in one sentence. Otherwise leave it empty.
 - "warning": only if my pages stop before the chapter ends, or never explain the idea in its title. Say so in one sentence without giving any idea away. Otherwise leave it empty.
 - Write in the language of my pages, in simple words.

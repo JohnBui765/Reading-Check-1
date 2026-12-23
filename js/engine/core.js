@@ -1,7 +1,7 @@
 /* Version, saved data and backups. No DOM. */
 import { today } from './schedule.js';
 
-export const VERSION = 'recall-v1';   /* keep in step with VERSION in sw.js */
+export const VERSION = 'recall-v2';   /* keep in step with VERSION in sw.js */
 
 /* ---------- storage ----------
    Saved data lives in IndexedDB (database "reading-check-1", store "kv"), and Recall asks the browser to keep it
@@ -33,6 +33,7 @@ const IDEA = { id: '', idea: '', points: [''], quote: '', ask: [''], note: '', s
 const RESULT = { ch: '', idea: '', text: '', points: [''], quote: '', note: '', q: '', answer: '', got: [false], wrong: false, level: 'notyet' };
 const TEST = { at: '', kind: 'review', free: '', results: [RESULT] };
 const CHAPTER = { id: '', book: '', title: '', text: '', added: '', warning: '', ideas: [IDEA], tests: [TEST] };
+const CHOICE = { q: '', right: '', wrong: [''], why: '' }, PICKED = { q: '', right: '', why: '', picked: '' };   /* or null */
 const ID = /^[\w-]{1,40}$/, DAY = /^\d{4}-\d\d-\d\d$/, LEVEL = /^(learnt|partly|notyet|wrong)$/;
 
 const isObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -44,13 +45,18 @@ function fit(v, blank) {
   return out;
 }
 
+function choiceOr(v, blank) {
+  const c = isObject(v) ? fit(v, blank) : null;
+  return c && c.q && c.right && (!c.wrong || c.wrong.length) ? c : null;
+}
+
 function readChapter(raw) {
   const c = fit(raw, CHAPTER);
   if (!DAY.test(c.added)) c.added = today();
   c.ideas = c.ideas.filter(x => ID.test(x.id) && x.idea && x.points.length && x.ask.length)
-    .map(x => ({ ...x, quoteOk: typeof x.quoteOk === 'boolean' ? x.quoteOk : null, due: DAY.test(x.due) ? x.due : null }));
+    .map(x => ({ ...x, choice: choiceOr(x.choice, CHOICE), quoteOk: typeof x.quoteOk === 'boolean' ? x.quoteOk : null, due: DAY.test(x.due) ? x.due : null }));
   c.tests = c.tests.filter(t => Date.parse(t.at));
-  c.tests.forEach(t => t.results.forEach(r => { if (!LEVEL.test(r.level)) r.level = 'notyet'; }));
+  c.tests.forEach(t => t.results.forEach(r => { r.choice = choiceOr(r.choice, PICKED); if (!LEVEL.test(r.level)) r.level = 'notyet'; }));
   return c;
 }
 

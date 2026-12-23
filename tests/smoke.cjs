@@ -1,12 +1,12 @@
-/* Walks through the whole app like its owner: add a chapter, bring the AI's file back, take the test, tick, read the report,
+/* Walks through the whole app like its owner: add a chapter, bring the AI's file back, write, choose, tick, read the report,
    come back the next day. Run: node tests/smoke.cjs http://localhost:8000/   (Playwright must be installed) */
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const base = process.argv[2] || 'http://localhost:8000/';
 const root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8');
 const PAGES = read('tests/fixtures/chapter.txt').trim(), FILE = read('tests/fixtures/file.json');
-const answers = JSON.parse(FILE).answers, asks = JSON.parse(FILE).questions.map(q => q.ask);
-const secrets = answers.flatMap(a => [a.idea, a.quote, ...a.points]);
+const answers = JSON.parse(FILE).answers, asks = JSON.parse(FILE).questions.map(q => q.ask), choices = JSON.parse(FILE).choices;
+const secrets = answers.flatMap(a => [a.idea, a.quote, ...a.points]).concat(choices.flatMap(c => [c.q, c.right, ...c.wrong, c.why]));
 let bad = 0, n = 0;
 const ok = (name, cond, extra) => { n++; if (!cond) { bad++; console.log('FAIL  ' + name + (extra === undefined ? '' : '  → ' + String(extra).slice(0, 300))); } };
 
@@ -75,7 +75,8 @@ const ok = (name, cond, extra) => { n++; if (!cond) { bad++; console.log('FAIL  
   await p.setInputFiles('#fileIn', { name: 'recall-' + id + '.json', mimeType: 'application/json', buffer: Buffer.from(mine.replace(answers[2].quote, 'Mud is the enemy of every honest harbour master')) });
   await p.waitForTimeout(250);
   let ch = (await state()).chapters[0];
-  ok('the file is read, 3 ideas with 3 wordings', ch.ideas.length === 3 && ch.ideas.every(i => i.ask.length === 3));
+  ok('the file is read, 3 ideas with 3 wordings and a multiple-choice question', ch.ideas.length === 3 && ch.ideas.every(i => i.ask.length === 3 && i.choice.wrong.length === 2));
+  ok('nothing is said about a missing multiple-choice part', !/multiple-choice/.test(await txt('#aiMsg')));
   ok('real quotes are found, the invented one is not', ch.ideas.map(i => i.quoteOk).join() === 'true,true,false', ch.ideas.map(i => i.quoteOk).join());
   ok('it says how many ideas are ready', /3 ideas/.test(await txt('#ai')));
   await noSpoilers('the AI step'); await sizes('ai with ideas');
@@ -97,7 +98,31 @@ const ok = (name, cond, extra) => { n++; if (!cond) { bad++; console.log('FAIL  
   await sizes('question'); await p.click('#testNext');
   await p.click('#skip');
   ok('question 3 after skipping question 2', (await txt('#test')).includes(asks[2][0]));
-  await p.fill('#answer', 'They depended on one route. It never changed.'); await p.click('#testNext'); await on('check');
+  await noSpoilers('question 3');
+  await p.fill('#answer', 'They depended on one route. It never changed.'); await p.click('#testNext'); await on('choose');
+
+  /* ---------- part 2: multiple choice ---------- */
+  const opt = t => p.locator('#options .row', { hasText: t }), marks = () => p.locator('#options .yes, #options .no').count();
+  ok('multiple choice comes after all the writing', (await txt('#choose')).includes(choices[0].q) && (await p.locator('#options .row').count()) === 3 && /1 of 3/i.test(await txt('#chooseN')));
+  ok('nothing gives the right option away', (await marks()) === 0 && !(await txt('#choose')).includes(choices[0].why));
+  ok('Check waits for a choice', await p.isDisabled('#chooseNext'));
+  await sizes('multiple choice');
+  await opt(choices[0].wrong[0]).click(); await opt(choices[0].right).click();
+  ok('the choice can change before the check', (await p.locator('#options [aria-checked=true]').count()) === 1 && (await marks()) === 0);
+  await p.click('#chooseNext');
+  ok('a right choice says so and why', /you are right/i.test(await txt('#verdict')) && (await txt('#verdict')).includes(choices[0].why) && (await marks()) === 1);
+  await p.click('#chooseNext'); await p.click('#dontKnow');
+  ok("I don't know shows the right answer", (await marks()) === 1 && /right answer/i.test(await opt(choices[1].right).innerText()) && !/you are right/i.test(await txt('#verdict')));
+  await p.click('#chooseNext');
+  await p.setViewportSize({ width: 320, height: 420 }); await opt(choices[2].wrong[1]).click(); await p.click('#chooseNext');
+  ok('on a small screen the reason scrolls into view', await p.evaluate(() => { const v = document.querySelector('#verdict').getBoundingClientRect(), b = document.querySelector('#choose .body').getBoundingClientRect(); return v.top >= b.top && v.bottom <= b.bottom + 1; }));
+  await p.setViewportSize({ width: 390, height: 844 });
+  ok('a wrong choice shows both', (await marks()) === 2 && /your answer/i.test(await opt(choices[2].wrong[1]).innerText()) && /right answer/i.test(await opt(choices[2].right).innerText()));
+  await sizes('multiple choice, checked');
+  await boot(); ok('home says where the test stopped', /Multiple choice 3 of 3/.test(await txt('#resumeRun')), await txt('#resumeRun'));
+  await p.click('#resumeRun'); await on('choose');
+  ok('a checked choice stays checked after closing the app', (await marks()) === 2 && (await p.locator('#options .row:not([disabled])').count()) === 0);
+  await p.click('#chooseNext'); await on('check');
 
   /* ---------- 5. the check ---------- */
   const pts = () => p.locator('#points [role=checkbox]');
@@ -120,6 +145,7 @@ const ok = (name, cond, extra) => { n++; if (!cond) { bad++; console.log('FAIL  
   let r = await txt('#report');
   ok('the report counts and groups', /1 of 3 learnt/i.test(r) && /learnt/i.test(r) && /not learnt yet/i.test(r) && /misunderstood/i.test(r) && !/partly learnt/i.test(r), r);
   ok('the report uses my words', r.includes('food came from far away'));
+  ok('the report counts the multiple choice and shows only what went wrong', /Multiple choice: 1 of 3 right/.test(r) && r.includes(choices[1].q) && r.includes(choices[2].wrong[1]) && r.includes(choices[2].right) && !r.includes(choices[0].q), r);
   await sizes('report');
   const day = k => p.evaluate(k => { const d = new Date(); d.setDate(d.getDate() + k); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }, k);
   let s = await state(); ch = s.chapters[0];
@@ -139,7 +165,7 @@ const ok = (name, cond, extra) => { n++; if (!cond) { bad++; console.log('FAIL  
   await p.click('#mainBtn'); await on('test');
   ok('a review skips the open question', !/worth keeping/.test(await txt('#test')));
   for (let i = 0; i < 3; i++) { const t = await txt('#test'); ok('a review uses the second wording ' + (i + 1), asks.some(a => t.includes(a[1])), t); await p.fill('#answer', 'Answer ' + i); await p.click('#testNext'); }
-  await on('check');
+  await on('check');   /* a review goes from writing straight to checking */
   for (let i = 0; i < 3; i++) { const c = await pts().count(); for (let k = 0; k < (i === 1 ? 1 : c); k++) await pts().nth(k).click(); await p.click('#checkNext'); }
   await on('report'); r = await txt('#report');
   ok('the review report shows partly learnt with what is missing', /2 of 3 learnt/i.test(r) && /partly learnt/i.test(r) && /missing/i.test(r), r);
@@ -174,9 +200,12 @@ const ok = (name, cond, extra) => { n++; if (!cond) { bad++; console.log('FAIL  
   await p.fill('#titleIn', 'No text'); await p.click('#addNext'); await on('ai');
   ok('a chapter without text asks for the screenshots in the chat', /screenshots/.test(await txt('#ai')));
   const evil = '<img src=x onerror="window.__evil=1">', id2 = (await state()).chapters.find(c => c.title === 'No text').id;
-  await p.setInputFiles('#fileIn', { name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from(JSON.stringify({ id: id2, warning: evil, questions: [{ n: 1, ask: [evil] }], answers: [{ n: 1, idea: evil, points: [evil], quote: evil, note: evil }] })) });
-  await p.waitForTimeout(200); await p.click('#startTest'); await p.fill('#answer', evil); await p.click('#testNext'); await p.fill('#answer', evil); await p.click('#testNext'); await on('check');
-  await pts().nth(0).click(); await p.click('#checkNext'); await on('report'); await p.click('#reportDone'); await p.locator('[data-ch]', { hasText: 'No text' }).click(); await on('chapter');
+  await p.setInputFiles('#fileIn', { name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from(JSON.stringify({ id: id2, warning: evil, questions: [{ n: 1, ask: [evil] }], answers: [{ n: 1, idea: evil, points: [evil], quote: evil, note: evil }], choices: [{ n: 1, q: evil, right: evil, wrong: [evil + 1, evil + 2], why: evil }] })) });
+  await p.waitForTimeout(200); await p.click('#startTest'); await p.fill('#answer', evil); await p.click('#testNext'); await p.fill('#answer', evil); await p.click('#testNext'); await on('choose');
+  await opt(evil + 2).click(); await p.click('#chooseNext'); await p.click('#chooseNext'); await on('check');
+  await pts().nth(0).click(); await p.click('#checkNext'); await on('report'); r = await txt('#report');
+  ok('written well but chosen wrong is only partly learnt', /partly learnt/i.test(r) && !/missing/i.test(r) && r.includes('You chose: ' + evil + 2), r);
+  await p.click('#reportDone'); await p.locator('[data-ch]', { hasText: 'No text' }).click(); await on('chapter');
   ok('code in a file never runs', !(await p.evaluate(() => window.__evil)));
 
   /* ---------- 10. screenshots are read on the device ---------- */
