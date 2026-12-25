@@ -1,50 +1,60 @@
-/* Start-up: the saved data, every screen's listeners in a fixed order, then the service worker and its update bar */
-import { VERSION, S, Store, loadState, init as initCore } from './engine/core.js';
-import { $, show, init as initUi } from './ui/ui.js';
-import { init as initHome } from './ui/home.js';
-import { init as initChapter } from './ui/chapter.js';
-import { init as initTest } from './ui/test.js';
-import { init as initReport } from './ui/report.js';
-import { init as initSettings } from './ui/settings.js';
+/* Start-up: first the saved data, then the first screen, then whatever keeps watch in the background. */
+import { plainly } from './engine/plain-error.js';
+import { watchKeyboard, watchScrollKeys } from './parts/keyboard.js';
+import { fail, refresh, start } from './router.js';
+import * as db from './store/db.js';
+import * as library from './store/library.js';
+import * as state from './store/state.js';
+import { watchUpdates } from './update.js';
 
-/* A new release waits until the owner says so: it installs in the background, then a bar says that it is ready.
-   Update tells it to take over and reloads (what is written is saved as it is typed, so nothing is lost); otherwise
-   the new version starts the next time Recall is opened afresh. */
-let updating = false;
-function offerUpdate(reg) {
-  if (!reg.waiting || !navigator.serviceWorker.controller) return;   /* the very first install needs no prompt */
-  $('#update').hidden = false;
-  $('#updateBtn').onclick = () => {
-    updating = true;
-    $('#updateBtn').disabled = true;
-    $('#updateMsg').textContent = 'Updating…';
-    if (reg.waiting) reg.waiting.postMessage('skipWaiting');
-  };
-  $('#updateLater').onclick = () => { $('#update').hidden = true; };
+watchKeyboard();
+watchScrollKeys();
+try {
+  await db.open();
+  await Promise.all([library.open(), state.open()]);
+  await start();
+} catch (error) {
+  fail(error);
 }
+watchUpdates();
 
-initCore();
-await Store.open();
-loadState();
-initUi();
-initHome();
-initChapter();
-initTest();
-initReport();
-initSettings();
-show('home');
-$('#noStore').hidden = Store.live;
-window.__recall = { version: VERSION, state: () => S, saved: k => Store.saved(k), mode: () => Store.mode };   /* for the tests */
+/* ---------- the app comes and goes ---------- */
+/* A phone can close an app in the background without a word, so everything is saved when it goes there */
+window.addEventListener('pagehide', state.flush);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') state.flush();
+  /* an app on the Home Screen can stay open for days: ideas and facts become due */
+  else if (document.querySelector('#home')) refresh();
+});
 
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (updating) location.reload(); });
-  navigator.serviceWorker.register('./sw.js').then(reg => {
-    offerUpdate(reg);
-    reg.addEventListener('updatefound', () => {
-      const w = reg.installing;
-      if (w) w.addEventListener('statechange', () => { if (w.state === 'installed') offerUpdate(reg); });
-    });
-    /* a Home Screen app can stay open for days: look for a new release whenever it comes back to the front */
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
-  }).catch(() => {});
+/* ---------- two windows on a PC ----------
+   When one window saves something, the other one reads everything again, so it never shows or saves old data. If the owner has
+   just typed or ticked something there, it waits until they leave that window: the screen must not change under their hands. */
+let isBusy = false, isStale = false;
+async function catchUp() {
+  isStale = false;
+  await Promise.all([library.open(), state.reread()]);
+  refresh();
 }
+db.onOtherWindow(() => {
+  isStale = true;
+  if (!isBusy) catchUp();
+});
+window.addEventListener('input', () => { isBusy = true; });
+window.addEventListener('blur', () => {
+  isBusy = false;
+  state.flush();   /* the other window hears about the last letters at once */
+  if (isStale) catchUp();
+});
+
+/* ---------- an error that no screen expected ---------- */
+const problem = document.getElementById('problem');
+function tell(error) {
+  if (!error) return;
+  problem.querySelector('.lbl').textContent = plainly(error,
+    'Something went wrong. What you wrote before is saved. If it happens again, close Recall and open it again.');
+  problem.hidden = false;
+}
+problem.querySelector('button').addEventListener('click', () => { problem.hidden = true; });
+window.addEventListener('error', event => tell(event.error));
+window.addEventListener('unhandledrejection', event => tell(event.reason));

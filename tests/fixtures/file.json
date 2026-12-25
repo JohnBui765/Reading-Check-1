@@ -16,5 +16,12 @@
     { "n": 2, "q": "Four friends each make whole sandwiches. Then each friend takes only one step of the work, all day. What will probably happen?", "right": "They will make more sandwiches in the same time.", "wrong": ["They will make the same number, because they are still four.", "They will make fewer, because each friend now does less."], "why": "Doing one step all day makes each person faster at it." },
     { "n": 3, "q": "A café earns all its money from the workers of one factory next door. What is its biggest risk?", "right": "The factory may close or move away.", "wrong": ["The café may become too popular with the workers.", "The workers may bring their friends to the café."], "why": "The café lives by one advantage, and losing it can ruin the café." }
   ],
+  "facts": [
+    { "type": "person", "q": "Who counted the boats in Saltmere's harbour?", "right": "Ada Quill", "wrong": ["Tom Hale", "Mary Finch", "John Barrow"], "quote": "In 1842 its harbour master, Ada Quill, counted 312 boats in a single morning.", "note": "" },
+    { "type": "number", "q": "How many boats came to Saltmere in one morning?", "right": "312", "wrong": ["213", "321", "132"], "quote": "In 1842 its harbour master, Ada Quill, counted 312 boats in a single morning.", "note": "" },
+    { "type": "word", "q": "What did sailors call the narrow way into Saltmere's harbour?", "right": "The needle", "wrong": ["The thread", "The gate", "The river mouth"], "quote": "Sailors called the narrow way into the harbour \"the needle\", because every ship had to be threaded through it.", "note": "Other harbours use this name too." },
+    { "type": "story", "q": "What did Ada Quill do with her number?", "right": "She painted it on the harbour wall", "wrong": ["She sent it to the king in a letter", "She carved it into a boat", "She told nobody about it"], "quote": "She painted the number on the harbour wall, where it can still be read.", "note": "" },
+    { "type": "number", "q": "In which year did Saltmere's harbour close?", "right": "1871", "wrong": ["1869", "1878", "1881"], "quote": "The harbour closed for ever in the cold winter of 1871.", "note": "" }
+  ],
   "warning": ""
 }

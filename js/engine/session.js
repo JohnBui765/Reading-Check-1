@@ -1,90 +1,121 @@
-/* Tests and results. Pure: the chapters and the run are passed in. */
-import { after, isDue } from './schedule.js';
+/* The written test: what it asks, how it judges, and what stays afterwards. Pure.
+   A folder is { chapter, study }: how well a chapter is known, and its questions (see js/store/library.js).
+   A run is the unfinished test. Its shape is in CLAUDE.md. */
+import { isDue, mark } from './schedule.js';
+import { shuffle } from './shuffle.js';
 
-/* pairs: [chapter, idea]. Each idea takes its next wording, so the owner recalls the idea and not the question. */
-const newRun = (kind, chapter, title, stage, pairs, choices) => ({
-  kind, chapter, title,
-  items: pairs.map(([c, x]) => ({ ch: c.id, idea: x.id, q: x.ask[x.seen % x.ask.length] })),
-  stage, i: 0, free: '',
-  answers: pairs.map(() => ''), choices, got: pairs.map(([, x]) => x.points.map(() => false)), wrong: pairs.map(() => false)
-});
+export const REVIEW = 10;   /* the most ideas in one review */
 
-/* The file always names the right option first, so each test puts the options in a new order. picked: the option's text,
-   '' for "I don't know", null until then. */
-function shuffle(list, random) {
-  const out = [...list];
-  for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
-  return out;
-}
-const choiceIn = (c, random) => (c ? { q: c.q, options: shuffle([c.right, ...c.wrong], random), right: c.right, why: c.why, picked: null } : null);
+const byId = (list, id) => list.find(x => x.id === id);
 
-const dueIdeas = (chapters, day) => chapters.flatMap(c => c.ideas.filter(x => isDue(x, day)).map(x => [c, x]));
-
-/* Multiple choice belongs to the chapter's test, after the writing. A review is only writing: it asks what is remembered. */
-export const newTest = (chapter, random = Math.random) =>
-  newRun('test', chapter.id, chapter.title, 'free', chapter.ideas.map(x => [chapter, x]), chapter.ideas.map(x => choiceIn(x.choice, random)));
-
-/* the ideas that have waited longest come first */
-export function newReview(chapters, day, max = 10) {
-  const due = dueIdeas(chapters, day).sort((a, b) => a[1].due.localeCompare(b[1].due)).slice(0, max);
-  return due.length ? newRun('review', null, 'Ready to check again', 'ask', due, due.map(() => null)) : null;
+/* Every option in a new order for each test: the file always names the right one first.
+   picked: the option's text, '' for "I don't know", null until then. */
+function newChoice(choice, random) {
+  if (!choice) return null;
+  const { q, right, wrong, why } = choice;
+  return { q, options: shuffle([right, ...wrong], random), right, why, picked: null };
 }
 
-export const dueCount = (chapters, day) => dueIdeas(chapters, day).length;
+/* asked: [chapter, idea] pairs. An idea takes its next wording each time, so the owner recalls the idea and not the question. */
+function newRun(head, asked, choices) {
+  return {
+    ...head,
+    items: asked.map(([chapter, idea]) => {
+      const { seen } = byId(chapter.ideas, idea.id);
+      return { ch: chapter.id, idea: idea.id, q: idea.ask[seen % idea.ask.length] };
+    }),
+    i: 0,
+    free: '',
+    answers: asked.map(() => ''),
+    choices,
+    got: asked.map(([, idea]) => idea.points.map(() => false)),
+    wrong: asked.map(() => false)
+  };
+}
 
-/* Which question of its stage the run is at: [2, 5]. Some ideas may have no multiple-choice question; tests begun before
-   version 2 have none. */
-export const choicesOf = run => run.choices || [];
+/* A chapter's own test: everything it knows, starting with an open question. */
+export function newTest({ chapter, study }, random = Math.random) {
+  const head = { kind: 'test', chapter: chapter.id, title: chapter.title, stage: 'free' };
+  return newRun(head, study.ideas.map(idea => [chapter, idea]), study.ideas.map(idea => newChoice(idea.choice, random)));
+}
+
+/* The ideas that are due, the one that has waited longest first: [{ ch, id, due }] */
+export function dueIdeas(chapters, day) {
+  return chapters
+    .flatMap(c => c.ideas.filter(p => isDue(p, day)).map(p => ({ ch: c.id, id: p.id, due: p.due })))
+    .sort((a, b) => a.due.localeCompare(b.due));
+}
+
+/* A review mixes the due ideas of many chapters. It is only writing: options would give the ideas away. */
+export function newReview(due, folders) {
+  const asked = due.map(({ ch, id }) => [folders.get(ch).chapter, byId(folders.get(ch).study.ideas, id)]);
+  const head = { kind: 'review', chapter: null, title: 'Ready to check again', stage: 'ask' };
+  return newRun(head, asked, asked.map(() => null));
+}
+
+/* Where the run is in its stage: [2, 5]. Some ideas have no multiple-choice question. */
 export function place(run) {
-  const asks = run.stage === 'choose' ? choicesOf(run) : run.items;
+  const asks = run.stage === 'choose' ? run.choices : run.items;
   return [asks.slice(0, run.i + 1).filter(Boolean).length, asks.filter(Boolean).length];
 }
 
-/* missed: the right option was not chosen, so the idea can be repeated but not used yet: at most "partly". Choosing the right
-   one raises nothing, because it can be a guess. */
+export const isMissed = choice => Boolean(choice) && choice.picked !== choice.right;
+
+/* got: one tick for each point.  wrong: part of the answer contradicts the book.
+   missed: the right option was not chosen, so the idea can be repeated but not used yet. A right choice raises nothing,
+   because it can be a guess. */
 export function levelOf(got, wrong, missed = false) {
   const ticks = got.filter(Boolean).length;
-  return wrong ? 'wrong' : !ticks ? 'notyet' : ticks === got.length && !missed ? 'learnt' : 'partly';
+  if (wrong) return 'wrong';
+  if (!ticks) return 'notyet';
+  return ticks === got.length && !missed ? 'learnt' : 'partly';
 }
-export const isMissed = choice => !!choice && choice.picked !== choice.right;
 
-const findIdea = (chapters, item) => {
-  const chapter = chapters.find(c => c.id === item.ch);
-  return { chapter, idea: chapter && chapter.ideas.find(x => x.id === item.idea) };
-};
+/* The idea of one question, with its progress, or null when it was removed after the test began */
+export function findIdea(folders, item) {
+  const folder = folders.get(item.ch);
+  const idea = folder && byId(folder.study.ideas, item.idea);
+  return idea ? { idea, progress: byId(folder.chapter.ideas, item.idea) } : null;
+}
 
-/* A result copies the idea's words, so this report stays whole when the idea is removed or replaced later. */
-export function finish(run, chapters, day, nowISO) {
-  const test = { at: nowISO, kind: run.kind, free: run.kind === 'test' ? run.free : '', results: [] };
-  const mine = new Map();   /* chapter → its own results */
+/* A result copies the idea's words, so an old report stays whole when the idea is removed later. */
+function resultOf(run, n, idea) {
+  const { ch, q } = run.items[n];
+  const choice = run.choices[n];
+  const answered = choice && choice.picked !== null ? { q: choice.q, right: choice.right, why: choice.why, picked: choice.picked } : null;
+  const got = idea.points.map((_, k) => Boolean((run.got[n] || [])[k]));
+  const wrong = Boolean(run.wrong[n]);
+  return {
+    ch, idea: idea.id, text: idea.idea, points: [...idea.points], quote: idea.quote, note: idea.note,
+    q, answer: run.answers[n] || '', choice: answered, got, wrong, level: levelOf(got, wrong, isMissed(answered))
+  };
+}
+
+/* Ends a run: moves the progress of its ideas on and returns the tests to keep, one for each chapter.
+   at: the time in ISO form. All parts of one test share it. */
+export function finish(run, folders, day, at) {
+  const tests = new Map();
+  const free = run.kind === 'test' ? run.free : '';
+  const testOf = ch => {
+    if (!tests.has(ch)) tests.set(ch, { id: `${ch}-${at}`, ch, at, kind: run.kind, free, results: [] });
+    return tests.get(ch);
+  };
   /* what was written about a chapter is kept even when all of its ideas have been removed */
-  const own = test.free.trim() && chapters.find(c => c.id === run.chapter);
-  if (own) mine.set(own, []);
+  if (free.trim() && folders.has(run.chapter)) testOf(run.chapter);
   run.items.forEach((item, n) => {
-    const { chapter, idea } = findIdea(chapters, item);
-    if (!idea) return;   /* removed since the test began */
-    const { options, ...asked } = choicesOf(run)[n] || {}, choice = typeof asked.picked === 'string' ? asked : null;
-    const got = idea.points.map((_, p) => !!(run.got[n] || [])[p]), wrong = !!run.wrong[n], level = levelOf(got, wrong, isMissed(choice));
-    const result = {
-      ch: chapter.id, idea: idea.id, text: idea.idea, points: [...idea.points], quote: idea.quote, note: idea.note,
-      q: item.q, answer: run.answers[n] || '', choice, got, wrong, level
-    };
-    Object.assign(idea, after(idea, level, day), { seen: idea.seen + 1 });
-    test.results.push(result);
-    mine.set(chapter, (mine.get(chapter) || []).concat(result));
+    const found = findIdea(folders, item);
+    if (!found) return;
+    const result = resultOf(run, n, found.idea);
+    mark(found.progress, result.level, day);
+    testOf(item.ch).results.push(result);
   });
-  mine.forEach((results, chapter) => chapter.tests.push({ ...test, results }));
-  return test;
+  return [...tests.values()];
 }
 
-export const standing = chapter => chapter.ideas.map(({ id, idea, due }) => {
-  const last = chapter.tests.flatMap(t => t.results).filter(r => r.idea === id).pop();
-  return { id, idea, due, level: last ? last.level : null };
-});
-
-export function dropIdea(run, chapters, i) {
-  const { chapter, idea } = findIdea(chapters, run.items[i]);
-  if (idea) chapter.ideas = chapter.ideas.filter(x => x !== idea);
-  [run.items, run.answers, choicesOf(run), run.got, run.wrong].forEach(list => list.splice(i, 1));
-  if (run.i > i) run.i--;   /* the run stays on the same question */
+/* The run without question n, and its folder without that idea: { run, chapter, study } */
+export function withoutIdea(run, { chapter, study }, n) {
+  const { idea } = run.items[n];
+  const others = part => ({ ...part, ideas: part.ideas.filter(x => x.id !== idea) });
+  const lists = ['items', 'answers', 'choices', 'got', 'wrong'].map(name => [name, run[name].filter((_, k) => k !== n)]);
+  return { run: { ...run, ...Object.fromEntries(lists) }, chapter: others(chapter), study: others(study) };
 }

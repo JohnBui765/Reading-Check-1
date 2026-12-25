@@ -1,211 +1,234 @@
-/* ============================================================
-   TOKENS, from Drill
-   Colour is data in this app. The interface is greyscale; the
-   only hues are the four levels, each with its word beside it.
-   ============================================================ */
-:root{
-  color-scheme:light;
-  --ink:#0B0B0F;
-  --ink-2:#5E5E68;
-  --ink-3:#8E8E97;
-  --hair:rgba(0,0,0,.10);
-  --paper:#F5F5F7;
-  --card:#FFFFFF;
-  --press:rgba(0,0,0,.055);
-  --good:#1E9E52;               /* learnt */
-  --mark-mv:oklch(.74 .13 60);  /* partly learnt */
-  --bad:#D6303B;                /* misunderstood */
+/* The look of Recall: colours, type, and the parts that several screens share. What only one screen needs is in screens.css.
+   Colour is data here. The interface is grey, and a colour always means something:
+     green, orange and red   how well something is known, and right or wrong, always with the word beside it
+     soft tints              the type of a fact (its hue is in data/fact-types.json) */
 
-  --r:14px;
-  --pad:16px;
+/* ---------- colours, light and dark ---------- */
+:root {
+  color-scheme: light dark;
+  --ink: #0B0B0F;                 /* text and main buttons */
+  --ink-2: #5E5E68;               /* smaller text */
+  --ink-3: #6C6C76;               /* labels: still easy to read (4.7 to 1) */
+  --ring: #8E8E97;                /* the edge of something to tick or fill in */
+  --hair: rgba(0, 0, 0, .10);
+  --paper: #F5F5F7;
+  --card: #FFFFFF;
+  --press: rgba(0, 0, 0, .055);
+  --good: #1E9E52;
+  --partly: oklch(.74 .13 60);
+  --bad: #D6303B;
+  --tint: .93 .045;               /* lightness and colourfulness of a fact's card; the hue comes from its type */
 
-  --f-display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Inter",system-ui,sans-serif;
-  --f-text:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;
-
-  --dur:.18s;
-  --ease:cubic-bezier(.32,.72,0,1);
+  --r: 14px;
+  --pad: 16px;
+  --f-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --f-text: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --ease: cubic-bezier(.32, .72, 0, 1);
 }
-*,*::before,*::after{box-sizing:border-box}
-[hidden]{display:none!important}
-html,body{margin:0;padding:0;height:100%;overflow:hidden}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{
-  font-family:var(--f-text);
-  background:var(--paper);color:var(--ink);
-  -webkit-font-smoothing:antialiased;
-  overscroll-behavior:none;
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #F2F2F5;
+    --ink-2: #B4B4BE;
+    --ink-3: #94949F;
+    --ring: #7C7C87;
+    --hair: rgba(255, 255, 255, .13);
+    --paper: #0F0F13;
+    --card: #1C1C21;
+    --press: rgba(255, 255, 255, .08);
+    --good: #34B567;
+    --partly: oklch(.78 .13 65);
+    --bad: #FF6961;
+    --tint: .31 .05;
+  }
 }
-button,input,textarea{font:inherit;color:inherit}
-button{background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-h2,p,blockquote{margin:0;overflow-wrap:anywhere}
-:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:6px}
-
-/* ---------- shell: --app-h and --app-top follow the part of the page above the keyboard (ui.js) ---------- */
-#app{position:fixed;top:var(--app-top,0);left:0;right:0;height:var(--app-h,100dvh);max-width:520px;margin:0 auto;display:flex;flex-direction:column}
-.screen{display:none;flex-direction:column;flex:1;min-height:0}
-.screen.on{display:flex}
-
-.bar{
-  display:flex;align-items:center;gap:12px;
-  padding:calc(env(safe-area-inset-top) + 8px) var(--pad) 8px;flex:none;
+@media (prefers-contrast: more) {
+  :root { --ink-2: var(--ink); --ink-3: var(--ink); --ring: var(--ink); --hair: var(--ink-2); }
 }
-.bar h1{
-  flex:1;min-width:0;font-family:var(--f-display);font-size:17px;font-weight:600;line-height:1.25;margin:0;letter-spacing:-.01em;
-  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;
+
+/* ---------- the ground ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  font-family: var(--f-text); background: var(--paper); color: var(--ink);
+  -webkit-font-smoothing: antialiased; overscroll-behavior: none;
 }
-.icon-btn{width:44px;height:44px;display:grid;place-items:center;margin:0 -10px;border-radius:50%;flex:none}
-.icon-btn:active{background:var(--press)}
-.icon-btn svg{width:22px;height:22px}
-.ic{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.link-btn{font-size:16px;font-weight:500;padding:10px 2px;min-height:44px;flex:none}
-.link-btn:active{opacity:.45}
-.link-btn.quiet{display:block;margin:24px auto 0;font-size:15px;font-weight:400;color:var(--ink-2)}
+h1, h2, h3, p, blockquote { margin: 0; font-size: inherit; font-weight: inherit; overflow-wrap: anywhere; }
+button, input, textarea { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+a, button, label, summary { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 6px; }
+[tabindex="-1"]:focus { outline: none; }   /* a heading gets the focus only so that VoiceOver reads it */
 
-/* the test's bar: what is being tested, and how far along */
-.mid{flex:1;min-width:0;text-align:center;line-height:1.25}
-.mid b,.mid span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mid b{font-family:var(--f-display);font-size:15px;font-weight:600;letter-spacing:-.01em}
-.mid span{font-size:12.5px;color:var(--ink-3)}
-.count{font-family:var(--f-display);font-size:15px;font-weight:600;color:var(--ink-2);min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
-.progress{height:2px;background:var(--hair);flex:none;margin:0 var(--pad)}
-.progress i{display:block;width:100%;height:100%;background:var(--ink);border-radius:1px;transform-origin:0 50%;transform:scaleX(0);transition:transform .25s var(--ease)}
+/* read by VoiceOver, not shown */
+.hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 var(--pad) calc(env(safe-area-inset-bottom) + 28px)}
+/* ---------- the frame of a screen: bar, body, dock ----------
+   --app-h and --app-top follow the part of the page above the keyboard of a phone (js/parts/keyboard.js) */
+#app { position: fixed; top: var(--app-top, 0); left: 0; right: 0; height: var(--app-h, 100dvh); display: flex; }
+.screen { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.settling .body, .settling .dock { pointer-events: none; }
+
+/* everything stands in one column, not wider than is easy to read, and clear of the notch */
+.col {
+  width: 100%; max-width: 632px; margin: 0 auto;
+  padding-left: max(var(--pad), env(safe-area-inset-left)); padding-right: max(var(--pad), env(safe-area-inset-right));
+}
+.bar {
+  flex: none; display: flex; align-items: center; gap: 12px; min-height: calc(env(safe-area-inset-top) + 60px);
+  padding-top: calc(env(safe-area-inset-top) + 8px); padding-bottom: 8px;
+}
+.bar h1 {
+  flex: 1; min-width: 0; font-family: var(--f-display); font-size: 17px; font-weight: 600; line-height: 1.25; letter-spacing: -.01em;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+.body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable both-edges; }
+.body > .col { padding-bottom: 28px; }
+.body:last-child > .col, #bars:last-child { padding-bottom: calc(env(safe-area-inset-bottom) + 28px); }
+.dock { flex: none; box-shadow: 0 -1px 0 var(--hair); padding: 10px 0 calc(env(safe-area-inset-bottom) + 10px); }
+.kb .dock { padding-bottom: 10px; }   /* the keyboard covers the home bar of the phone */
+
+/* the bar of a test: what is being asked, and how far along */
+.mid { flex: 1; min-width: 0; text-align: center; line-height: 1.25; }
+.mid h1, .mid span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mid h1 { font-size: 15px; }
+.mid span { font-size: 12.5px; color: var(--ink-3); }
+.count { min-width: 34px; text-align: right; font-size: 15px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.progress { height: 2px; background: var(--hair); }
+.progress i { display: block; height: 100%; background: var(--ink); transform-origin: 0 50%; transform: scaleX(0); transition: transform .25s var(--ease); }
+.col:has(> .progress) + .body { padding-top: 16px; }
 
 /* ---------- type: sentences to read ---------- */
-.eyebrow{
-  display:block;font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;
-  color:var(--ink-3);margin:24px 4px 8px;overflow-wrap:anywhere;
+.eyebrow {
+  display: block; margin: 24px 4px 8px; font-size: 11px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase;
+  color: var(--ink-3);
 }
-.big-title{font-family:var(--f-display);font-size:32px;font-weight:700;line-height:1.15;letter-spacing:-.022em;margin:8px 4px 4px;text-transform:none;color:var(--ink)}
-.sub{font-size:15px;line-height:1.4;color:var(--ink-2);margin:0 4px}
-.hint{font-size:14px;line-height:1.45;color:var(--ink-2);margin:8px 4px 0}
-.note{font-size:15px;line-height:1.45;background:var(--card);border-radius:var(--r);padding:12px 16px;margin:8px 0 0}
-.ask{font-family:var(--f-display);font-size:24px;line-height:1.3;font-weight:600;letter-spacing:-.015em;margin:0 4px;text-wrap:pretty}
-.ask.long{font-size:20px;line-height:1.35;margin-bottom:16px}
-.text{font-size:17px;line-height:1.5;margin:0 4px;white-space:pre-wrap}
-.text.small{font-size:15px;color:var(--ink-2)}
-.text.none{color:var(--ink-3)}
-.quote{font-size:16px;line-height:1.55;color:var(--ink-2);border-left:2px solid var(--hair);padding-left:12px;margin:0 4px}
+.col > .eyebrow:first-child { margin-top: 8px; }
+.big-title { margin: 8px 4px 4px; font-family: var(--f-display); font-size: 32px; font-weight: 700; line-height: 1.15; letter-spacing: -.022em; }
+.ask { margin: 0 4px; font-family: var(--f-display); font-size: 24px; font-weight: 600; line-height: 1.3; letter-spacing: -.015em; text-wrap: pretty; }
+.ask.long { margin-bottom: 16px; font-size: 20px; line-height: 1.35; }
+.text { margin: 0 4px; font-size: 17px; line-height: 1.5; white-space: pre-wrap; }
+.text.small { font-size: 15px; color: var(--ink-2); }
+.text.none { color: var(--ink-3); }
+.sub { margin: 0 4px; font-size: 15px; line-height: 1.4; color: var(--ink-2); }
+.hint { margin: 8px 4px 0; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+.note { margin: 8px 0 0; padding: 12px 16px; border-radius: var(--r); background: var(--card); font-size: 15px; line-height: 1.45; }
+.quote { margin: 0 4px; padding-left: 12px; border-left: 2px solid var(--ring); font-size: 16px; line-height: 1.55; color: var(--ink-2); }
 
-/* ---------- the four levels ---------- */
-.dot{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block}
-.dot.learnt{background:var(--good)}
-.dot.partly{background:var(--mark-mv)}
-.dot.notyet{box-shadow:inset 0 0 0 1.5px var(--ink-3)}
-.dot.wrong{background:var(--bad)}
-.eyebrow .dot{margin-right:7px}
+/* ---------- dots: the four levels, and the type of a fact ---------- */
+.dot { display: inline-block; flex: none; width: 9px; height: 9px; border-radius: 50%; }
+.dot.learnt { background: var(--good); }
+.dot.partly { background: var(--partly); }
+.dot.notyet { border: 1.5px solid var(--ring); }
+.dot.wrong { background: var(--bad); }
+.dot.type { background: oklch(.73 .09 var(--hue)); }
+.eyebrow .dot { margin-right: 7px; }
 
-/* ---------- inset grouped list (iOS Settings pattern) ---------- */
-.list{background:var(--card);border-radius:var(--r);overflow:hidden}
-.list.gap{margin-top:8px}
-.row{display:flex;align-items:center;gap:12px;padding:13px 16px;min-height:48px;width:100%;text-align:left;position:relative}
-.row + .row::before,.item + .item::before{content:"";position:absolute;top:0;left:16px;right:0;height:1px;background:var(--hair)}
-button.row:active{background:var(--press)}
-.row .lbl{flex:1;min-width:0;font-size:16px;line-height:1.4;letter-spacing:-.01em;overflow-wrap:anywhere}
-.row .val{font-size:16px;color:var(--ink-3);letter-spacing:-.01em}
-.row .chev{color:var(--ink-3);font-size:15px;flex:none}
-.row .sub2{display:block;font-size:13px;color:var(--ink-2);margin-top:2px;letter-spacing:0}
-.row .dots{display:inline-flex;flex-wrap:wrap;gap:4px;margin-right:8px}
-.row .dots .dot{width:8px;height:8px}
-.danger{color:var(--bad)}
+/* ---------- lists ---------- */
+.list { border-radius: var(--r); background: var(--card); overflow: hidden; }
+.list.gap { margin-top: 8px; }
+.row { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 13px 16px; text-align: left; }
+.row + .row::before, .item + .item::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: 1px solid var(--hair); }
+a.row, button.row, label.row, summary { cursor: pointer; }
+a.row:active, button.row:active, label.row:active, summary:active { background: var(--press); }
+.row:focus-visible, .row:has(input:focus-visible), summary:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; border-radius: var(--r); }
+.row input:focus-visible { outline: none; }   /* the whole row shows it */
+.lbl { flex: 1; min-width: 0; font-size: 16px; line-height: 1.4; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.val { font-size: 16px; color: var(--ink-3); letter-spacing: -.01em; }
+.chev { flex: none; font-size: 15px; color: var(--ink-3); }
+.sub2 { display: block; margin-top: 2px; font-size: 13px; letter-spacing: 0; color: var(--ink-2); }
+.danger { color: var(--bad); }
+.item { position: relative; padding: 14px 16px 16px; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+.item p + p { margin-top: 8px; }
+.item .text { margin-left: 0; margin-right: 0; color: var(--ink); }
+.item .quote { margin-left: 0; }
+.item b { font-weight: 600; color: var(--ink); }
 
-/* an idea with its level: the dot sits on the first line of the sentence */
-.row.idea{align-items:flex-start}
-.row.idea .dot{margin-top:9px}
-.row.idea .lbl{font-size:17px;line-height:1.5;letter-spacing:0}
+/* a line that opens */
+summary { position: relative; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 13px 16px; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "›"; flex: none; font-size: 15px; color: var(--ink-3); transition: transform .18s var(--ease); }
+[open] > summary::after { transform: rotate(90deg); }
 
-/* a point to tick */
-.tick{width:24px;height:24px;border-radius:50%;flex:none;position:relative;box-shadow:inset 0 0 0 1.5px var(--ink-3)}
-[aria-checked="true"] > .tick{background:var(--ink);box-shadow:none}
-[aria-checked="true"] > .tick::after{content:"";position:absolute;left:9px;top:5.5px;width:6px;height:10px;border:solid var(--card);border-width:0 2px 2px 0;transform:rotate(45deg)}
-
-/* an option after the check: green and red, each with its word under the option */
-.yes > .tick{background:var(--good);box-shadow:none}
-.no > .tick{background:var(--bad);box-shadow:none}
-.yes > .tick::after{content:"";position:absolute;left:9px;top:5.5px;width:6px;height:10px;border:solid var(--card);border-width:0 2px 2px 0;transform:rotate(45deg)}
-.row.no > .tick::before,.row.no > .tick::after{content:"";position:absolute;left:11px;top:6px;width:2px;height:12px;border:0;border-radius:1px;background:var(--card);transform:rotate(45deg)}
-.row.no > .tick::before{transform:rotate(-45deg)}
-.row.no .sub2,.row.yes .sub2{font-weight:600}
-
-/* the only switch says "misunderstood", so it takes that colour */
-.sw{width:50px;height:30px;border-radius:15px;background:var(--hair);position:relative;flex:none;transition:background var(--dur) var(--ease)}
-.sw::after{content:"";position:absolute;top:2px;left:2px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2);transition:transform var(--dur) var(--ease)}
-[aria-checked="true"] > .sw{background:var(--bad)}
-[aria-checked="true"] > .sw::after{transform:translateX(20px)}
-
-/* ---------- actions ---------- */
-.cta{
-  display:block;width:100%;padding:17px;border-radius:var(--r);
-  background:var(--ink);color:var(--paper);
-  font-size:17px;font-weight:600;letter-spacing:-.01em;
-  transition:transform var(--dur) var(--ease),opacity var(--dur) var(--ease);
+/* ---------- things to tick and to choose: a ring that fills ---------- */
+.tick, input[type="checkbox"], input[type="radio"] {
+  -webkit-appearance: none; appearance: none; position: relative; flex: none; width: 24px; height: 24px; margin: 0;
+  border: 1.5px solid var(--ring); border-radius: 50%; cursor: inherit;
 }
-.cta:active{transform:scale(.975);opacity:.9}
-.cta.ghost{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--hair)}
-.cta[disabled]{opacity:.35;pointer-events:none}
-.dock{flex:none;background:var(--paper);box-shadow:0 -1px 0 var(--hair);padding:10px var(--pad) calc(env(safe-area-inset-bottom) + 10px)}
-.dock .cap{font-size:13px;line-height:1.35;color:var(--ink-2);text-align:center;margin:0 0 9px}
-.dock .cap:empty{display:none}
-.kb .dock{padding-bottom:10px}   /* the keyboard covers the home bar */
+input:checked { background: var(--ink); border-color: var(--ink); }
+.yes > .tick, .yes > input { background: var(--good); border-color: var(--good); }
+.no > .tick, .no > input { background: var(--bad); border-color: var(--bad); }
+/* the check mark, and the cross of a wrong option, are drawn with two borders */
+input:checked::after, .yes > .tick::after, .yes > input::after {
+  content: ""; position: absolute; left: 7.5px; top: 4px; width: 6px; height: 10px; border: solid var(--card); border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.no > .tick::before, .no > .tick::after, .no > input::before, .no > input::after {
+  content: ""; position: absolute; left: 9.5px; top: 4.5px; width: 0; height: 12px; border: solid var(--card); border-width: 0 0 0 2px;
+  transform: rotate(45deg);
+}
+.no > .tick::before, .no > input::before { transform: rotate(-45deg); }
+.option { min-height: 56px; }
+.option .lbl { font-size: 17px; }
+.option:disabled, .option:has(:disabled) { cursor: default; }
+.option:disabled { color: inherit; }
+.yes .sub2, .no .sub2 { font-weight: 600; }
+
+/* a switch. The only one says that something is wrong, so it turns red. */
+input[role="switch"] { width: 50px; height: 30px; border-radius: 15px; border-color: transparent; background: var(--ring); transition: background .18s var(--ease); }
+input[role="switch"]:checked { background: var(--bad); }
+input[role="switch"]::after, input[role="switch"]:checked::after {
+  content: ""; position: absolute; left: .5px; top: .5px; width: 26px; height: 26px; border: 0; border-radius: 50%; background: #FFF;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, .2); transform: none; transition: transform .18s var(--ease);
+}
+input[role="switch"]:checked::after { transform: translateX(20px); }
+
+/* ---------- buttons ---------- */
+.cta {
+  display: block; width: 100%; padding: 17px 12px; border-radius: var(--r); background: var(--ink); color: var(--paper);
+  font-size: 17px; font-weight: 600; line-height: 1.4; letter-spacing: -.01em; text-align: center;
+  transition: transform .18s var(--ease), opacity .18s var(--ease);
+}
+.cta:active { transform: scale(.975); opacity: .9; }
+.cta:focus-visible { border-radius: var(--r); }
+.cta.ghost { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1px var(--hair); }
+.cta:disabled { opacity: .35; cursor: default; pointer-events: none; }
+.pair { display: flex; gap: 8px; }
+.pair .cta { flex: 1 1 0; min-width: 0; padding-left: 8px; padding-right: 8px; font-size: 16px; }
+.icon-btn { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin: 0 -10px; border-radius: 50%; }
+.icon-btn:active { background: var(--press); }
+.ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.link-btn { flex: none; min-width: 44px; min-height: 44px; padding: 10px 2px; font-size: 16px; font-weight: 500; line-height: 24px; text-align: center; }
+.link-btn:active { opacity: .45; }
+.link-btn.quiet { display: block; margin: 24px auto 0; font-size: 15px; font-weight: 400; color: var(--ink-2); }
+.cap { margin: 0 0 9px; font-size: 13px; line-height: 1.35; color: var(--ink-2); text-align: center; }
+.cap:empty { display: none; }
 
 /* ---------- fields ---------- */
-.field{display:block;width:100%;padding:13px 14px;border-radius:var(--r);background:var(--card);border:1px solid var(--hair);font-size:16px;line-height:1.5}
-.field:focus{outline:none;border-color:var(--ink-3)}
-.field::placeholder{color:var(--ink-3)}
-textarea.field{min-height:144px;resize:none}
+.field { display: block; width: 100%; padding: 13px 14px; border: 1px solid var(--ring); border-radius: var(--r); background: var(--card); font-size: 16px; line-height: 1.5; }
+.field:focus { outline: none; border-color: var(--ink); }
+.field::placeholder { color: var(--ink-3); opacity: 1; }
+textarea.field { min-height: 144px; resize: none; }
 
-/* ---------- home ---------- */
-#home .body{padding-bottom:16px}
-#homeList > .eyebrow:first-child{margin-top:8px}
-.empty{text-align:center;padding:20vh 16px 0;font-size:17px;line-height:1.5;color:var(--ink-2);text-wrap:balance}
-.empty .mark{font-family:var(--f-display);font-size:88px;line-height:1;height:56px;color:var(--ink-3);opacity:.5;letter-spacing:.02em}
-
-/* ---------- add ---------- */
-#add .body > .eyebrow:first-child{margin-top:8px}
-#textIn{min-height:192px;margin-top:8px}
-#reading .hint{margin-bottom:8px}
-#reading .progress{margin:0 4px 16px}
-
-/* ---------- questions from the AI ---------- */
-.steps{list-style:none;counter-reset:n;margin:20px 4px 0;padding:0;font-size:17px;line-height:1.45}
-.steps li{counter-increment:n;display:flex;align-items:baseline;gap:14px}
-.steps li + li{margin-top:20px}
-.steps li::before{content:counter(n);flex:none;width:12px;font-family:var(--f-display);font-weight:600;color:var(--ink-3)}
-.steps li > *{flex:1;min-width:0}
-.steps .cta{font-size:16px;padding:14px 12px}
-.two{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.two .cta{flex:1 1 136px;width:auto}
-#replyBox{margin-top:8px}
-#replyBox .cta{margin-top:8px}
-
-/* ---------- the test: the question stays in view, the answer takes the room that is left ---------- */
-#test .body{display:flex;flex-direction:column;padding-bottom:12px}
-#test .body > *{flex:none}
-#test .ask:first-child,#askN[hidden] + .ask{margin-top:24px}
-#answer{flex:1 0 96px!important;min-height:96px;margin-top:16px;font-size:17px}
-.kb #test .eyebrow{margin-top:12px}
-.kb #askN[hidden] + .ask{margin-top:12px}
-#test .dock,#choose .dock{display:flex;align-items:center;gap:20px;padding-left:20px}
-#test .dock .cta,#choose .dock .cta{flex:1;width:auto}
-
-/* ---------- the report ---------- */
-.item{position:relative;padding:14px 16px 16px;font-size:15px;line-height:1.5;color:var(--ink-2)}
-.item p + p{margin-top:8px}
-.item .text{margin:0;color:var(--ink)}
-.item .quote{margin-left:0}
-.item .said{white-space:pre-wrap}
-.item b{font-weight:600;color:var(--ink)}
-
-/* ---------- a new release is ready; the owner chooses when ---------- */
-.update{
-  position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:50;
-  width:calc(100% - 2 * var(--pad));max-width:488px;display:flex;align-items:center;gap:8px;
-  background:var(--card);border-radius:var(--r);padding:8px 8px 8px 16px;box-shadow:0 0 0 1px var(--hair),0 8px 24px rgba(0,0,0,.12);
+/* ---------- "Update ready" and problems: above the dock, so they never cover it ---------- */
+#bars { flex: none; }
+.kb #bars { display: none; }   /* no room while typing */
+.toast {
+  display: flex; align-items: center; gap: 8px; width: calc(100% - 2 * var(--pad)); max-width: 600px; margin: 0 auto 8px; padding: 8px 8px 8px 16px;
+  border-radius: var(--r); background: var(--card); box-shadow: 0 0 0 1px var(--hair), 0 4px 16px rgba(0, 0, 0, .10);
 }
-.update .lbl{flex:1;font-size:15px;letter-spacing:-.01em}
-.update .link-btn{padding:0 8px;color:var(--ink-2)}
-.chip{padding:9px 15px;min-height:44px;border-radius:11px;background:var(--ink);color:var(--paper);font-size:15px;font-weight:500}
-.chip:active{transform:scale(.94)}
+.toast .lbl { font-size: 15px; }
+.toast .link-btn { padding: 10px 8px; color: var(--ink-2); }
+.chip { flex: none; min-height: 44px; padding: 9px 15px; border-radius: 11px; background: var(--ink); color: var(--paper); font-size: 15px; font-weight: 500; }
+.chip:active { transform: scale(.96); }
+.chip:disabled { opacity: .5; }
 
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+/* ---------- when the app can't start (js/boot.js) ---------- */
+#boot { margin: auto; padding: 24px; max-width: 420px; display: grid; gap: 16px; font-size: 17px; line-height: 1.5; }
+#boot h1 { font-family: var(--f-display); font-size: 24px; font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

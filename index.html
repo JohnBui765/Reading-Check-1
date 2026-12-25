@@ -2,182 +2,104 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
+<title>Recall</title>
+<!-- © 2026 JohnBui765. All rights reserved. Do not copy, republish or use for AI training. See LICENSE. -->
+
+<!-- Only files of this site may run or load here, so nothing in a book's text or in an AI's file can ever run as code -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Find out what you have really learnt from a book chapter, and learn its best facts by heart.">
 <meta name="robots" content="noindex, nofollow, noai, noimageai">
 <meta name="tdm-reservation" content="1">
-<!-- © 2026 JohnBui765. All rights reserved. Do not copy, republish or use for AI training. See LICENSE. -->
-<meta name="theme-color" content="#F5F5F7">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#F5F5F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F0F13" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Recall">
-<meta name="format-detection" content="telephone=no">
+
 <link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="./icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
-<link rel="icon" type="image/png" href="./icon-192.png">
-<title>Recall: what I've learnt from books</title>
-<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="./css/app.css">
+<link rel="stylesheet" href="./css/screens.css">
+
+<!-- The modules of the first screen, so the browser fetches them side by side and not one after another. It is only for speed. -->
+<link rel="modulepreload" href="./js/router.js">
+<link rel="modulepreload" href="./js/update.js">
+<link rel="modulepreload" href="./js/engine/facts.js">
+<link rel="modulepreload" href="./js/engine/json.js">
+<link rel="modulepreload" href="./js/engine/new-id.js">
+<link rel="modulepreload" href="./js/engine/plain-error.js">
+<link rel="modulepreload" href="./js/engine/schedule.js">
+<link rel="modulepreload" href="./js/engine/session.js">
+<link rel="modulepreload" href="./js/engine/shuffle.js">
+<link rel="modulepreload" href="./js/parts/dom.js">
+<link rel="modulepreload" href="./js/parts/icons.js">
+<link rel="modulepreload" href="./js/parts/keyboard.js">
+<link rel="modulepreload" href="./js/parts/page.js">
+<link rel="modulepreload" href="./js/parts/run.js">
+<link rel="modulepreload" href="./js/parts/words.js">
+<link rel="modulepreload" href="./js/screens/home.js">
+<link rel="modulepreload" href="./js/screens/trouble.js">
+<link rel="modulepreload" href="./js/store/db.js">
+<link rel="modulepreload" href="./js/store/library.js">
+<link rel="modulepreload" href="./js/store/migrate.js">
+<link rel="modulepreload" href="./js/store/shapes.js">
+<link rel="modulepreload" href="./js/store/state.js">
+
+<!-- What an iPhone shows while the app opens: one picture for each screen size, light and dark -->
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" href="./splash/light-750x1334.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" href="./splash/dark-750x1334.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="./splash/light-1242x2208.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="./splash/dark-1242x2208.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="./splash/light-1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="./splash/dark-1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" href="./splash/light-828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" href="./splash/dark-828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="./splash/light-1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="./splash/dark-1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="./splash/light-1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="./splash/dark-1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="./splash/light-1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="./splash/dark-1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="./splash/light-1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="./splash/dark-1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="./splash/light-1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="./splash/dark-1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="./splash/light-1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="./splash/dark-1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="./splash/light-1320x2868.png">
+<link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="./splash/dark-1320x2868.png">
+<link rel="apple-touch-startup-image" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="./splash/light-1260x2736.png">
+<link rel="apple-touch-startup-image" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="./splash/dark-1260x2736.png">
 </head>
 <body>
-<div id="app">
-<!-- ================= HOME ================= -->
-<section class="screen" id="home">
-  <div class="bar"><h1>Recall</h1>
-    <button class="link-btn" id="toAdd" hidden>Add</button>
-    <button class="icon-btn" id="toSettings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
-  </div>
-  <div class="body">
-    <div id="homeList"></div>
-    <p class="hint" id="noStore" hidden>Storage is blocked here, so nothing you write will be kept. Open Recall in Safari or Chrome, outside a private window.</p>
-  </div>
-  <div class="dock"><p class="cap" id="mainCap"></p><button class="cta" id="mainBtn">Add a chapter</button></div>
-</section>
 
-<!-- ================= ADD OR EDIT A CHAPTER ================= -->
-<section class="screen" id="add">
-  <div class="bar"><button class="icon-btn" id="addBack" aria-label="Back"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="addHead">New chapter</h1></div>
-  <div class="body">
-    <label class="eyebrow" for="bookIn">Book</label>
-    <input class="field" id="bookIn" list="books" autocomplete="off">
-    <datalist id="books"></datalist>
-    <label class="eyebrow" for="titleIn">Chapter</label>
-    <input class="field" id="titleIn" autocomplete="off">
-    <label class="eyebrow" for="textIn">Pages</label>
-    <button class="cta ghost" id="shotsBtn">Choose screenshots</button>
-    <input type="file" id="shotsIn" accept="image/*" multiple hidden>
-    <div id="reading" role="status" hidden><p class="hint"></p><div class="progress"><i></i></div></div>
-    <p class="note" id="shotsMsg" role="alert" hidden></p>
-    <textarea class="field" id="textIn" placeholder="Or paste the text here"></textarea>
-    <p class="hint" id="words"></p>
-    <p class="hint" id="cutShort" hidden>Your pages stop in the middle of a sentence. Add the rest of the chapter if you can.</p>
-    <p class="hint">Screenshots are read on this phone. The first time, the app downloads 7 MB for this.</p>
+<!-- The shell. Every screen is made by its own module in js/screens/ and placed in #app by js/router.js. -->
+<main id="app">
+  <div id="boot" hidden>
+    <h1>Recall can’t start</h1>
+    <p>A part of it did not load. Check your internet connection, and that your phone or browser is up to date. Everything you have saved is safe.</p>
+    <button class="cta" id="bootAgain">Try again</button>
   </div>
-  <div class="dock"><p class="cap" id="addCap"></p><button class="cta" id="addNext">Next</button></div>
-</section>
+  <noscript><p class="note">Recall needs JavaScript. Switch it on in the settings of your browser.</p></noscript>
+</main>
 
-<!-- ================= QUESTIONS FROM THE AI: never shows an idea, a point or a quote ================= -->
-<section class="screen" id="ai">
-  <div class="bar"><button class="icon-btn" id="aiBack" aria-label="Back"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="aiName"></h1></div>
-  <div class="body">
-    <div id="aiMsg" role="alert"></div>
-    <h2 id="aiHead">Get your questions</h2>
-    <ol class="steps">
-      <li><button class="cta" id="copyPrompt">Copy the prompt</button></li>
-      <li><p id="aiWhere"></p></li>
-      <li><div><p>Bring the file back.</p>
-        <div class="two"><button class="cta ghost" id="fileBtn">Choose the file</button><button class="cta ghost" id="pasteReply">Paste the reply</button></div>
-        <input type="file" id="fileIn" hidden>
-        <div id="replyBox" hidden><textarea class="field" id="replyIn" aria-label="The reply" placeholder="Paste the reply here"></textarea><button class="cta ghost" id="useReply">Use this reply</button></div>
-      </div></li>
-    </ol>
-    <button class="link-btn quiet" id="aiEdit">Edit or delete this chapter</button>
+<div id="bars">
+  <div class="toast" id="update" role="status" hidden>
+    <span class="lbl">Update ready</span>
+    <button class="link-btn" id="updateLater">Later</button>
+    <button class="chip" id="updateNow">Update</button>
   </div>
-  <div class="dock" id="aiDock"><button class="cta" id="startTest">Start the test</button></div>
-</section>
-
-<!-- ================= THE TEST: write first ================= -->
-<section class="screen" id="test">
-  <div class="bar"><button class="icon-btn" id="quitTest" aria-label="Leave the test"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="mid"><b></b><span></span></div><span class="count"></span></div>
-  <div class="progress"><i></i></div>
-  <div class="body">
-    <div class="eyebrow" id="askN"></div>
-    <h2 class="ask" id="ask"></h2>
-    <p class="hint" id="askHint">Write every idea you remember, in your own words. Keep the book closed.</p>
-    <textarea class="field" id="answer" lang="" spellcheck="true" aria-labelledby="ask" placeholder="In your own words"></textarea>
+  <div class="toast" id="problem" role="alert" hidden>
+    <span class="lbl"></span>
+    <button class="link-btn">Close</button>
   </div>
-  <div class="dock"><button class="link-btn" id="skip">I don't remember</button><button class="cta" id="testNext">Next</button></div>
-</section>
-
-<!-- ================= PART 2: multiple choice, after all the writing ================= -->
-<section class="screen" id="choose">
-  <div class="bar"><button class="icon-btn" id="quitChoose" aria-label="Leave the test"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="mid"><b></b><span></span></div><span class="count"></span></div>
-  <div class="progress"><i></i></div>
-  <div class="body">
-    <div class="eyebrow" id="chooseN"></div>
-    <h2 class="ask long" id="chooseAsk"></h2>
-    <div class="list" id="options" role="radiogroup" aria-labelledby="chooseAsk"></div>
-    <div id="verdict" role="status"><div class="eyebrow"></div><p class="text"></p></div>
-  </div>
-  <div class="dock"><button class="link-btn" id="dontKnow">I don't know</button><button class="cta" id="chooseNext">Check</button></div>
-</section>
-
-<!-- ================= THE CHECK: my words beside the book's ================= -->
-<section class="screen" id="check">
-  <div class="bar"><button class="icon-btn" id="quitCheck" aria-label="Leave the check"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="mid"><b></b><span></span></div><span class="count"></span></div>
-  <div class="progress"><i></i></div>
-  <div class="body">
-    <div class="eyebrow" id="checkN"></div>
-    <p class="text" id="checkAsk"></p>
-    <div class="eyebrow">You wrote</div>
-    <p class="text" id="checkSaid"></p>
-    <div class="eyebrow">The full answer</div>
-    <p class="text" id="checkIdea"></p>
-    <div class="eyebrow" id="pointsHead">Tick only what you wrote</div>
-    <div class="list" id="points" role="group" aria-labelledby="pointsHead"></div>
-    <div class="list gap"><button class="row" id="wrongSw" role="switch" aria-checked="false"><span class="lbl">Part of what I wrote is wrong</span><span class="sw"></span></button></div>
-    <div id="checkFree"><div class="eyebrow">At the start you wrote</div><p class="text small"></p></div>
-    <div id="checkQuote"><div class="eyebrow">From your pages</div><blockquote class="quote"></blockquote><p class="hint" id="quoteLost">The app could not find this quote in your pages, so check it in the book.</p></div>
-    <p class="hint" id="checkNote"></p>
-    <button class="link-btn quiet" id="dropIdea">Not a key idea? Remove it</button>
-  </div>
-  <div class="dock"><button class="cta" id="checkNext">Next</button></div>
-</section>
-
-<!-- ================= REPORT ================= -->
-<section class="screen" id="report">
-  <div class="bar"><button class="icon-btn" id="reportBack" aria-label="Back to the chapter"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>What I've learnt</h1><button class="link-btn" id="reportDone">Done</button></div>
-  <div class="body">
-    <div class="big-title" id="reportTitle"></div>
-    <p class="sub" id="reportSub"></p>
-    <p class="sub" id="reportPicks" hidden></p>
-    <div id="reportList"></div>
-    <p class="hint" id="reportNext"></p>
-  </div>
-</section>
-
-<!-- ================= CHAPTER ================= -->
-<section class="screen" id="chapter">
-  <div class="bar"><button class="icon-btn" data-back aria-label="Back"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="chName"></h1></div>
-  <div class="body">
-    <div class="big-title" id="chTitle"></div>
-    <p class="sub" id="chBook"></p>
-    <div id="chIdeas"></div>
-    <div id="chTests"></div>
-    <div class="list gap">
-      <button class="row" id="newQuestions"><span class="lbl">Get new questions</span><span class="chev">›</span></button>
-      <button class="row" id="editPages"><span class="lbl">Edit the pages</span><span class="chev">›</span></button>
-      <button class="row danger" id="delChapter"><span class="lbl">Delete this chapter</span></button>
-    </div>
-  </div>
-  <div class="dock" id="chDock"><button class="cta" id="testAgain">Test me again</button></div>
-</section>
-
-<!-- ================= SETTINGS ================= -->
-<section class="screen" id="settings">
-  <div class="bar"><button class="icon-btn" data-back aria-label="Back"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Settings</h1></div>
-  <div class="body">
-    <div class="eyebrow">Backup</div>
-    <div class="list">
-      <button class="row" id="saveBackup"><span class="lbl">Save a backup</span></button>
-      <button class="row" id="loadBackup"><span class="lbl">Bring back a backup</span></button>
-    </div>
-    <input type="file" id="backupIn" hidden>
-    <p class="note" id="backupMsg" role="status" hidden></p>
-    <p class="hint">Your pages and answers are saved only on this phone.</p>
-    <div class="eyebrow">About</div>
-    <div class="list">
-      <div class="row"><span class="lbl">Version</span><span class="val" id="ver"></span></div>
-      <div class="row"><span class="lbl">Text recognition<span class="sub2">Tesseract.js, Apache Licence 2.0</span></span></div>
-    </div>
-  </div>
-</section>
 </div>
 
-<!-- a new release is ready: shown by main.js, never by itself -->
-<div class="update" id="update" role="status" hidden>
-  <span class="lbl" id="updateMsg">A new version of Recall is ready.</span>
-  <button class="link-btn" id="updateLater">Later</button>
-  <button class="chip" id="updateBtn">Update</button>
-</div>
-<script type="module" src="js/main.js"></script>
+<script src="./js/boot.js"></script>
+<script type="module" src="./js/main.js"></script>
 </body>
 </html>
